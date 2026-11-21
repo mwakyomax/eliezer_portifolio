@@ -121,8 +121,19 @@ export const MobileLiquidDock: React.FC = () => {
           )}
         </button>
 
+        {/* Contact Trigger */}
+        <button
+          type="button"
+          onClick={() => setIsContactOpen(true)}
+          className="p-2.5 rounded-full hover:bg-black/5 active:scale-95 transition-all opacity-80 hover:opacity-100 cursor-pointer"
+          title="Send Message"
+        >
+          <Send className="w-4 h-4" />
+        </button>
+
         {/* Customize Liquid Nav Trigger */}
         <button
+          type="button"
           onClick={() => setIsCustomizerOpen(true)}
           className="p-2.5 rounded-full hover:bg-black/5 active:scale-95 transition-all opacity-80 hover:opacity-100 text-[#761A30] cursor-pointer"
           title="Customize Liquid Navigation"

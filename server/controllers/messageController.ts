@@ -3,6 +3,12 @@ import mongoose from 'mongoose';
 import Message from '../models/Message.js';
 import { memoryStore, saveStoreToDisk } from '../data/store.js';
 
+const normalizeMessage = (msg: any) => {
+  const plain = typeof msg?.toObject === 'function' ? msg.toObject() : msg;
+  const isRead = Boolean(plain?.isRead ?? plain?.read ?? false);
+  return { ...plain, isRead, read: isRead };
+};
+
 export const createMessage = async (req: Request, res: Response) => {
   try {
     const { name, email, subject, message } = req.body;
@@ -17,6 +23,7 @@ export const createMessage = async (req: Request, res: Response) => {
       subject,
       message,
       isRead: false,
+      read: false,
       createdAt: new Date()
     };
 
@@ -25,7 +32,7 @@ export const createMessage = async (req: Request, res: Response) => {
       return res.status(201).json({ 
         success: true, 
         message: 'Thank you! Your message has been sent successfully.', 
-        data: created 
+        data: normalizeMessage(created) 
       });
     }
 
@@ -36,7 +43,7 @@ export const createMessage = async (req: Request, res: Response) => {
     return res.status(201).json({ 
       success: true, 
       message: 'Thank you! Your message has been sent successfully.', 
-      data: newMsg 
+      data: normalizeMessage(newMsg) 
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, message: error.message });
@@ -47,9 +54,11 @@ export const getMessages = async (req: Request, res: Response) => {
   try {
     if (mongoose.connection.readyState === 1) {
       const messages = await Message.find().sort({ createdAt: -1 });
-      return res.json({ success: true, count: messages.length, data: messages });
+      const normalized = messages.map(normalizeMessage);
+      return res.json({ success: true, count: normalized.length, data: normalized });
     }
-    return res.json({ success: true, count: memoryStore.messages.length, data: memoryStore.messages });
+    const normalized = memoryStore.messages.map(normalizeMessage);
+    return res.json({ success: true, count: normalized.length, data: normalized });
   } catch (error: any) {
     return res.status(500).json({ success: false, message: error.message });
   }
@@ -62,16 +71,25 @@ export const toggleReadStatus = async (req: Request, res: Response) => {
 
     if (mongoose.connection.readyState === 1) {
       if (mongoose.isValidObjectId(id)) {
-        const updated = await Message.findByIdAndUpdate(id, { isRead }, { new: true });
-        if (updated) return res.json({ success: true, data: updated, message: 'Message status updated' });
+        const existing = await Message.findById(id);
+        if (existing) {
+          const nextRead = typeof isRead === 'boolean' ? isRead : !existing.isRead;
+          const updated = await Message.findByIdAndUpdate(id, { isRead: nextRead }, { new: true });
+          if (updated) {
+            return res.json({ success: true, data: normalizeMessage(updated), message: 'Message status updated' });
+          }
+        }
       }
     }
 
     const idx = memoryStore.messages.findIndex(m => m._id === id || m.id === id);
     if (idx !== -1) {
-      memoryStore.messages[idx].isRead = typeof isRead === 'boolean' ? isRead : !memoryStore.messages[idx].isRead;
+      const currentRead = Boolean(memoryStore.messages[idx].isRead ?? memoryStore.messages[idx].read ?? false);
+      const nextRead = typeof isRead === 'boolean' ? isRead : !currentRead;
+      memoryStore.messages[idx].isRead = nextRead;
+      memoryStore.messages[idx].read = nextRead;
       saveStoreToDisk();
-      return res.json({ success: true, data: memoryStore.messages[idx], message: 'Message status updated' });
+      return res.json({ success: true, data: normalizeMessage(memoryStore.messages[idx]), message: 'Message status updated' });
     }
 
     return res.status(404).json({ success: false, message: 'Message not found' });

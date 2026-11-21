@@ -1,31 +1,27 @@
 import React from 'react';
-import { 
-  X, 
-  Github, 
-  Bookmark, 
-  CheckCircle2, 
-  Calendar, 
-  Tag, 
-  Layers, 
-  Terminal,
-  ShieldCheck,
-  Star
+import {
+  X,
+  Github,
+  ExternalLink,
+  Bookmark,
+  CheckCircle2,
+  Layers
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 
 export const ProductQuickViewModal: React.FC = () => {
-  const { 
-    activeProject, 
-    setActiveProject, 
-    toggleBookmark, 
-    isBookmarked,
-    showToast 
+  const {
+    activeProject,
+    setActiveProject,
+    toggleBookmark,
+    isBookmarked
   } = usePortfolio();
 
   if (!activeProject) return null;
 
   const bookmarked = isBookmarked(activeProject.id || activeProject._id || '');
+  const techs = activeProject.technologies || [];
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -55,9 +51,10 @@ export const ProductQuickViewModal: React.FC = () => {
               />
             ) : null}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-            
+
             {/* Close Button */}
             <button
+              type="button"
               onClick={() => setActiveProject(null)}
               className="absolute top-4 right-4 p-2 rounded-full bg-black/40 hover:bg-black/70 text-white backdrop-blur-sm transition-colors"
             >
@@ -72,30 +69,32 @@ export const ProductQuickViewModal: React.FC = () => {
             {/* Bottom Title in Image Header */}
             <div className="absolute bottom-4 left-6 right-6 text-white">
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight">{activeProject.title}</h2>
-              <p className="text-xs text-white/80 mt-1">Full-Stack Architecture & Implementation</p>
+              <p className="text-xs text-white/80 mt-1">Architecture & Implementation Overview</p>
             </div>
           </div>
 
           {/* Modal Body */}
           <div className="p-6 sm:p-8 space-y-6">
-            
+
             {/* Tech Stack Chips */}
-            <div className="space-y-2">
-              <div className="flex items-center space-x-2 text-xs font-bold text-[#71717A]">
-                <Layers className="w-3.5 h-3.5 text-[#761A30]" />
-                <span>Technologies & Frameworks:</span>
+            {techs.length > 0 && (
+              <div className="space-y-2">
+                <div className="flex items-center space-x-2 text-xs font-bold text-[#71717A]">
+                  <Layers className="w-3.5 h-3.5 text-[#761A30]" />
+                  <span>Technologies & Frameworks:</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {techs.map((tech, idx) => (
+                    <span
+                      key={idx}
+                      className="px-3 py-1 rounded-xl bg-[#FAF3F5] text-[#761A30] font-bold text-xs border border-[#F4ECEE]"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {activeProject.technologies.map((tech, idx) => (
-                  <span
-                    key={idx}
-                    className="px-3 py-1 rounded-xl bg-[#FAF3F5] text-[#761A30] font-bold text-xs border border-[#F4ECEE]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </div>
+            )}
 
             {/* Overview / Description */}
             <div className="space-y-2">
@@ -145,6 +144,7 @@ export const ProductQuickViewModal: React.FC = () => {
             {/* Action Bar Footer */}
             <div className="pt-6 border-t border-[#F1EBEB] flex flex-wrap items-center justify-between gap-4">
               <button
+                type="button"
                 onClick={() => toggleBookmark(activeProject.id || activeProject._id || '')}
                 className={`flex items-center space-x-2 px-5 py-3 rounded-full text-xs font-bold transition-all border ${
                   bookmarked
@@ -156,16 +156,29 @@ export const ProductQuickViewModal: React.FC = () => {
                 <span>{bookmarked ? 'Saved to Project Dock' : 'Save to Project Dock'}</span>
               </button>
 
-              <div className="flex items-center space-x-3">
-                <a
-                  href={activeProject.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center space-x-2 px-6 py-3 rounded-full bg-[#18181B] hover:bg-black text-white text-xs font-bold tracking-wider uppercase transition-all shadow-md"
-                >
-                  <span>GitHub Repository</span>
-                  <Github className="w-3.5 h-3.5" />
-                </a>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {activeProject.liveUrl && (
+                  <a
+                    href={activeProject.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center space-x-2 px-6 py-3 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white text-xs font-bold tracking-wider uppercase transition-all shadow-md"
+                  >
+                    <span>Live Demo</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+                {activeProject.githubUrl && (
+                  <a
+                    href={activeProject.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center space-x-2 px-6 py-3 rounded-full bg-[#18181B] hover:bg-black text-white text-xs font-bold tracking-wider uppercase transition-all shadow-md"
+                  >
+                    <span>GitHub Repository</span>
+                    <Github className="w-3.5 h-3.5" />
+                  </a>
+                )}
               </div>
             </div>
 

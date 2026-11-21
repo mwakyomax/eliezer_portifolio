@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import Category from '../models/Category.js';
-import { memoryStore } from '../data/store.js';
+import { memoryStore, saveStoreToDisk } from '../data/store.js';
 
 export const getCategories = async (req: Request, res: Response) => {
   try {
@@ -24,6 +24,7 @@ export const createCategory = async (req: Request, res: Response) => {
     const newCat = { _id: 'cat_' + Date.now(), id: 'cat_' + Date.now(), ...req.body };
     if (!(memoryStore as any).categories) (memoryStore as any).categories = [];
     (memoryStore as any).categories.push(newCat);
+    saveStoreToDisk();
     return res.status(201).json({ success: true, data: newCat, message: 'Category created' });
   } catch (error: any) {
     return res.status(400).json({ success: false, message: error.message });
@@ -43,6 +44,7 @@ export const updateCategory = async (req: Request, res: Response) => {
     const idx = categories.findIndex((c: any) => c._id === id || c.id === id);
     if (idx !== -1) {
       categories[idx] = { ...categories[idx], ...req.body };
+      saveStoreToDisk();
       return res.json({ success: true, data: categories[idx], message: 'Category updated' });
     }
     return res.status(404).json({ success: false, message: 'Category not found' });
@@ -61,6 +63,7 @@ export const deleteCategory = async (req: Request, res: Response) => {
     }
     if ((memoryStore as any).categories) {
       (memoryStore as any).categories = (memoryStore as any).categories.filter((c: any) => c._id !== id && c.id !== id);
+      saveStoreToDisk();
     }
     return res.json({ success: true, message: 'Category deleted' });
   } catch (error: any) {

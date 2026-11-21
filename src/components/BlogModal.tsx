@@ -8,9 +8,13 @@ export const BlogModal: React.FC = () => {
 
   if (!activeArticle) return null;
 
-  const handleShare = () => {
-    navigator.clipboard?.writeText(window.location.href);
-    showToast('Article link copied to clipboard!');
+  const handleShare = async () => {
+    try {
+      await navigator.clipboard?.writeText(window.location.href);
+      showToast('Article link copied to clipboard!');
+    } catch {
+      showToast('Could not copy link automatically.', 'error');
+    }
   };
 
   return (
@@ -29,13 +33,18 @@ export const BlogModal: React.FC = () => {
           className="inline-block w-full max-w-2xl my-8 overflow-hidden text-left align-middle transition-all transform bg-white shadow-2xl rounded-3xl z-10 border border-[#F1EBEB]"
         >
           {/* Header Image */}
-          <div className="relative aspect-[16/9] w-full bg-zinc-900">
-            <img
-              src={activeArticle.image}
-              alt={activeArticle.title}
-              className="w-full h-full object-cover"
-            />
+          <div className="relative aspect-[16/9] w-full bg-gradient-to-br from-[#450B19] via-[#761A30] to-zinc-900 flex items-center justify-center">
+            {activeArticle.image ? (
+              <img
+                src={activeArticle.image}
+                alt={activeArticle.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <BookOpen className="w-12 h-12 text-white/60" />
+            )}
             <button
+              type="button"
               onClick={() => setActiveArticle(null)}
               className="absolute top-4 right-4 p-2 rounded-full bg-black/50 hover:bg-black/80 text-white backdrop-blur-sm shadow-md transition-all"
             >
@@ -71,7 +80,7 @@ export const BlogModal: React.FC = () => {
 
             {/* Paragraphs */}
             <div className="prose text-sm text-[#52525B] leading-relaxed space-y-4">
-              {activeArticle.content.split('\n\n').map((para, i) => (
+              {(activeArticle.content || activeArticle.excerpt || '').split('\n\n').map((para, i) => (
                 <p key={i} className="leading-relaxed">
                   {para}
                 </p>
@@ -84,6 +93,7 @@ export const BlogModal: React.FC = () => {
                 Published by <strong className="text-[#18181B]">{activeArticle.author}</strong>
               </span>
               <button
+                type="button"
                 onClick={handleShare}
                 className="flex items-center space-x-1.5 text-xs font-bold text-[#761A30] hover:text-[#5E1426] p-2 rounded-xl hover:bg-[#FAF3F5] transition-colors"
               >

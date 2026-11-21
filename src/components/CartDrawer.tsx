@@ -1,25 +1,23 @@
 import React from 'react';
-import { 
-  X, 
-  Trash2, 
-  ExternalLink, 
-  Github, 
-  Send, 
-  Layers, 
-  Bookmark, 
-  Download,
+import {
+  X,
+  Trash2,
+  ExternalLink,
+  Send,
+  Layers,
+  Bookmark,
   Share2
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 
 export const CartDrawer: React.FC = () => {
-  const { 
-    isDockOpen, 
-    setIsDockOpen, 
-    bookmarkedProjects, 
-    projects, 
-    toggleBookmark, 
+  const {
+    isDockOpen,
+    setIsDockOpen,
+    bookmarkedProjects,
+    projects,
+    toggleBookmark,
     clearBookmarks,
     setIsContactOpen,
     setActiveProject,
@@ -30,10 +28,16 @@ export const CartDrawer: React.FC = () => {
 
   const savedList = projects.filter((p) => bookmarkedProjects.includes(p.id || p._id || ''));
 
-  const handleCopyStackSummary = () => {
-    const summary = savedList.map(p => `• ${p.title} (${p.category}): ${p.technologies.join(', ')} - ${p.githubUrl}`).join('\n');
-    navigator.clipboard?.writeText(`Elieza Mwakyoma - Saved Portfolio Projects:\n\n${summary}`);
-    showToast('Saved projects summary copied to clipboard!');
+  const handleCopyStackSummary = async () => {
+    const summary = savedList
+      .map((p) => `• ${p.title} (${p.category}): ${(p.technologies || []).join(', ')}${p.githubUrl ? ` - ${p.githubUrl}` : ''}`)
+      .join('\n');
+    try {
+      await navigator.clipboard?.writeText(`Elieza Mwakyoma - Saved Portfolio Projects:\n\n${summary}`);
+      showToast('Saved projects summary copied to clipboard!');
+    } catch {
+      showToast('Could not copy automatically — please copy from details.', 'error');
+    }
   };
 
   return (
@@ -65,6 +69,7 @@ export const CartDrawer: React.FC = () => {
             </div>
 
             <button
+              type="button"
               onClick={() => setIsDockOpen(false)}
               className="p-2 rounded-full text-[#71717A] hover:text-[#18181B] hover:bg-[#FAF8F8]"
             >
@@ -88,17 +93,23 @@ export const CartDrawer: React.FC = () => {
                   key={prod.id || prod._id}
                   className="group bg-[#FAF8F8] rounded-2xl p-3.5 border border-[#F1EBEB] hover:border-[#761A30]/40 transition-all flex items-start space-x-3.5"
                 >
-                  <img
-                    src={prod.image}
-                    alt={prod.title}
-                    className="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-white border border-[#E4E4E7]"
-                  />
+                  {prod.image ? (
+                    <img
+                      src={prod.image}
+                      alt={prod.title}
+                      className="w-16 h-16 rounded-xl object-cover flex-shrink-0 bg-white border border-[#E4E4E7]"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-xl bg-[#FAF3F5] text-[#761A30] flex items-center justify-center flex-shrink-0 border border-[#E4E4E7]">
+                      <Layers className="w-6 h-6" />
+                    </div>
+                  )}
 
                   <div className="flex-1 min-w-0">
                     <span className="text-[9px] font-black uppercase text-[#761A30] tracking-wider">
                       {prod.category}
                     </span>
-                    <h4 
+                    <h4
                       onClick={() => {
                         setIsDockOpen(false);
                         setActiveProject(prod);
@@ -108,11 +119,12 @@ export const CartDrawer: React.FC = () => {
                       {prod.title}
                     </h4>
                     <p className="text-[10px] text-[#71717A] truncate">
-                      {prod.technologies.slice(0, 3).join(', ')}
+                      {(prod.technologies || []).slice(0, 3).join(', ')}
                     </p>
 
                     <div className="flex items-center space-x-2 mt-2">
                       <button
+                        type="button"
                         onClick={() => {
                           setIsDockOpen(false);
                           setActiveProject(prod);
@@ -121,20 +133,39 @@ export const CartDrawer: React.FC = () => {
                       >
                         Details
                       </button>
-                      <span className="text-zinc-300">•</span>
-                      <a
-                        href={prod.githubUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[10px] font-bold text-[#52525B] hover:text-black flex items-center space-x-1"
-                      >
-                        <span>GitHub</span>
-                        <ExternalLink className="w-2.5 h-2.5" />
-                      </a>
+                      {prod.githubUrl && (
+                        <>
+                          <span className="text-zinc-300">•</span>
+                          <a
+                            href={prod.githubUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[10px] font-bold text-[#52525B] hover:text-black flex items-center space-x-1"
+                          >
+                            <span>GitHub</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </a>
+                        </>
+                      )}
+                      {prod.liveUrl && (
+                        <>
+                          <span className="text-zinc-300">•</span>
+                          <a
+                            href={prod.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[10px] font-bold text-[#761A30] hover:underline flex items-center space-x-1"
+                          >
+                            <span>Live</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </a>
+                        </>
+                      )}
                     </div>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => toggleBookmark(prod.id || prod._id || '')}
                     className="p-1.5 rounded-lg text-[#A1A1AA] hover:text-rose-600 hover:bg-rose-50 transition-colors"
                     title="Remove"
@@ -156,6 +187,7 @@ export const CartDrawer: React.FC = () => {
 
               <div className="space-y-2 pt-1">
                 <button
+                  type="button"
                   onClick={handleCopyStackSummary}
                   className="w-full py-3 rounded-full bg-white hover:bg-[#FAF3F5] text-[#761A30] font-bold text-xs border border-[#F4ECEE] transition-all flex items-center justify-center space-x-1.5 shadow-xs"
                 >
@@ -164,6 +196,7 @@ export const CartDrawer: React.FC = () => {
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => {
                     setIsDockOpen(false);
                     setIsContactOpen(true);
@@ -176,6 +209,7 @@ export const CartDrawer: React.FC = () => {
               </div>
 
               <button
+                type="button"
                 onClick={clearBookmarks}
                 className="w-full text-center text-[10px] font-bold text-[#A1A1AA] hover:text-rose-600 pt-1"
               >

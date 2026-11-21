@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Upload, Trash2, Plus, Star } from 'lucide-react';
+import { X, Upload, Trash2 } from 'lucide-react';
 
 interface AdminModalsProps {
   modalType: string | null;
@@ -78,6 +78,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
               <p className="text-xs text-[#71717A]">Configure project case study, screenshots, repository link, and tags</p>
             </div>
             <button
+              type="button"
               onClick={closeModal}
               className="w-8 h-8 rounded-full bg-[#FAFAFA] hover:bg-[#FAF3F5] text-[#52525B] hover:text-[#761A30] flex items-center justify-center transition-colors cursor-pointer"
             >
@@ -207,15 +208,28 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
               </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-[#18181B]">GitHub Repository URL</label>
-              <input
-                type="text"
-                value={editingItem.githubUrl || ''}
-                onChange={(e) => setEditingItem({ ...editingItem, githubUrl: e.target.value })}
-                placeholder="https://github.com/..."
-                className="w-full p-3 rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] text-xs focus:outline-none focus:border-[#761A30]"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#18181B]">GitHub Repository URL</label>
+                <input
+                  type="text"
+                  value={editingItem.githubUrl || ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, githubUrl: e.target.value })}
+                  placeholder="https://github.com/..."
+                  className="w-full p-3 rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] text-xs focus:outline-none focus:border-[#761A30]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#18181B]">Live Demo URL (Optional)</label>
+                <input
+                  type="text"
+                  value={editingItem.liveUrl || ''}
+                  onChange={(e) => setEditingItem({ ...editingItem, liveUrl: e.target.value })}
+                  placeholder="https://..."
+                  className="w-full p-3 rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] text-xs focus:outline-none focus:border-[#761A30]"
+                />
+              </div>
             </div>
 
             {/* Technologies Tag Editor */}
@@ -297,7 +311,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
         <div className="bg-white w-full max-w-md rounded-3xl border border-[#F1EBEB] shadow-2xl p-6 sm:p-8 space-y-6 animate-in zoom-in-95">
           <div className="flex items-center justify-between border-b border-[#F1EBEB] pb-3">
             <h3 className="font-bold text-base text-[#18181B]">{isNew ? 'Add Technical Skill' : 'Edit Skill'}</h3>
-            <button onClick={closeModal} className="cursor-pointer"><X className="w-4 h-4 text-[#71717A]" /></button>
+            <button type="button" onClick={closeModal} className="cursor-pointer"><X className="w-4 h-4 text-[#71717A]" /></button>
           </div>
 
           <form onSubmit={handleSaveSkill} className="space-y-4">
@@ -364,6 +378,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
               <p className="text-xs text-[#71717A]">Document your roles, technical responsibilities, and achievements</p>
             </div>
             <button
+              type="button"
               onClick={closeModal}
               className="w-8 h-8 rounded-full bg-[#FAFAFA] hover:bg-[#FAF3F5] text-[#52525B] hover:text-[#761A30] flex items-center justify-center transition-colors cursor-pointer"
             >
@@ -587,7 +602,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
         <div className="bg-white w-full max-w-lg rounded-3xl border border-[#F1EBEB] shadow-2xl p-6 sm:p-8 space-y-6 animate-in zoom-in-95">
           <div className="flex items-center justify-between border-b border-[#F1EBEB] pb-3">
             <h3 className="font-bold text-base text-[#18181B]">{isNew ? 'Add Academic Education' : 'Edit Education'}</h3>
-            <button onClick={closeModal} className="cursor-pointer"><X className="w-4 h-4 text-[#71717A]" /></button>
+            <button type="button" onClick={closeModal} className="cursor-pointer"><X className="w-4 h-4 text-[#71717A]" /></button>
           </div>
 
           <form onSubmit={handleSaveEducation} className="space-y-4">
@@ -678,7 +693,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
         <div className="bg-white w-full max-w-lg rounded-3xl border border-[#F1EBEB] shadow-2xl p-6 sm:p-8 space-y-6 animate-in zoom-in-95">
           <div className="flex items-center justify-between border-b border-[#F1EBEB] pb-3">
             <h3 className="font-bold text-base text-[#18181B]">{isNew ? 'Add Technical Certification' : 'Edit Certification'}</h3>
-            <button onClick={closeModal} className="cursor-pointer"><X className="w-4 h-4 text-[#71717A]" /></button>
+            <button type="button" onClick={closeModal} className="cursor-pointer"><X className="w-4 h-4 text-[#71717A]" /></button>
           </div>
 
           <form onSubmit={handleSaveCertification} className="space-y-4">
@@ -788,7 +803,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
         <div className="bg-white w-full max-w-lg rounded-3xl border border-[#F1EBEB] shadow-2xl p-6 sm:p-8 space-y-6 animate-in zoom-in-95">
           <div className="flex items-center justify-between border-b border-[#F1EBEB] pb-3">
             <h3 className="font-bold text-base text-[#18181B]">{isNew ? 'Add Service Offering' : 'Edit Service'}</h3>
-            <button onClick={closeModal} className="cursor-pointer"><X className="w-4 h-4 text-[#71717A]" /></button>
+            <button type="button" onClick={closeModal} className="cursor-pointer"><X className="w-4 h-4 text-[#71717A]" /></button>
           </div>
 
           <form onSubmit={handleSaveService} className="space-y-4">
@@ -941,7 +956,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                 Publish architectural analyses and algorithmic breakdowns in Backend, Algorithms & Mobile engineering.
               </p>
             </div>
-            <button onClick={closeModal} className="cursor-pointer p-1 rounded-lg hover:bg-[#FAF3F5]">
+            <button type="button" onClick={closeModal} className="cursor-pointer p-1 rounded-lg hover:bg-[#FAF3F5]">
               <X className="w-4 h-4 text-[#71717A]" />
             </button>
           </div>
@@ -1067,7 +1082,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
                 <label className="text-xs font-bold text-[#18181B]">Author</label>
                 <input
                   type="text"
-                  value={editingItem.author || 'Elieza Mwakyoma'}
+                  value={editingItem.author ?? ''}
                   onChange={(e) => setEditingItem({ ...editingItem, author: e.target.value })}
                   placeholder="Elieza Mwakyoma"
                   className="w-full p-3 rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] text-xs focus:outline-none focus:border-[#761A30]"

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { SEO } from '../components/SEO';
 import { Navbar } from '../components/Navbar';
@@ -19,10 +19,10 @@ const SearchModal = React.lazy(() => import('../components/SearchModal').then(m 
 const BlogModal = React.lazy(() => import('../components/BlogModal').then(m => ({ default: m.BlogModal })));
 const SpecialOffersModal = React.lazy(() => import('../components/SpecialOffersModal').then(m => ({ default: m.SpecialOffersModal })));
 const ContactModal = React.lazy(() => import('../components/ContactModal').then(m => ({ default: m.ContactModal })));
+const LiquidNavCustomizer = React.lazy(() => import('../components/LiquidNavCustomizer').then(m => ({ default: m.LiquidNavCustomizer })));
 
 export const Home: React.FC = () => {
-  const { settings, reloadPortfolioData } = usePortfolio();
-  const [contactOpen, setContactOpen] = useState(false);
+  const { settings, reloadPortfolioData, isContactOpen, setIsContactOpen } = usePortfolio();
 
   useEffect(() => {
     reloadPortfolioData();
@@ -35,34 +35,36 @@ export const Home: React.FC = () => {
   const seoDescription = settings?.bio || 'Professional developer & networking portfolio for Elieza Mwakyoma, featuring full-stack web, mobile Android, networking systems, and database engineering.';
 
   return (
-    <div className="min-h-screen bg-[#FDFBFB] text-[#1E1E24] flex flex-col justify-between selection:bg-[#761A30] selection:text-white">
+    <div className="min-h-screen bg-[#FDFBFB] text-[#1E1E24] flex flex-col lg:flex-row selection:bg-[#761A30] selection:text-white">
       <SEO title={seoTitle} description={seoDescription} canonicalPath="/" />
-      {/* Top Navbar */}
-      <Navbar onOpenContact={() => setContactOpen(true)} />
+      {/* Left Sidebar Navigation & Selector Menu */}
+      <Navbar onOpenContact={() => setIsContactOpen(true)} />
 
-      {/* Main Content Layout */}
-      <main className="flex-1">
-        {/* 1. Hero Section with Professional Developer Focus */}
-        <Hero />
+      {/* Main Right Content Pane */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <main className="flex-1">
+          {/* 1. Hero Section with Professional Developer Focus */}
+          <Hero />
 
-        {/* 2. Core Technical Domains Grid */}
-        <PopularCategory />
+          {/* 2. Core Technical Domains Grid */}
+          <PopularCategory />
 
-        {/* 3. Featured Milestone Banner */}
-        <SpecialOffers />
+          {/* 3. Featured Milestone Banner */}
+          <SpecialOffers />
 
-        {/* 4. Featured Projects Catalog */}
-        <FeaturedItems />
+          {/* 4. Featured Projects Catalog */}
+          <FeaturedItems />
 
-        {/* 5. Technical Stack, Experience & Credentials Matrix */}
-        <TechnicalStack />
+          {/* 5. Technical Stack, Experience & Credentials Matrix */}
+          <TechnicalStack />
 
-        {/* 6. Technical Journal & Publications */}
-        <BlogSection />
-      </main>
+          {/* 6. Technical Journal & Publications */}
+          <BlogSection />
+        </main>
 
-      {/* 7. Executive Burgundy Footer */}
-      <Footer />
+        {/* 7. Executive Burgundy Footer */}
+        <Footer />
+      </div>
 
       {/* Clean Interactive Drawers & Modals (Lazy Loaded) */}
       <React.Suspense fallback={null}>
@@ -71,7 +73,8 @@ export const Home: React.FC = () => {
         <SearchModal />
         <BlogModal />
         <SpecialOffersModal />
-        <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
+        <LiquidNavCustomizer />
+        <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
       </React.Suspense>
       <Toast />
     </div>

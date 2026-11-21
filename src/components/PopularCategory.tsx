@@ -65,8 +65,8 @@ export const PopularCategory: React.FC = () => {
           </p>
         </div>
 
-        {/* 6-Column Category Grid matching image */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
+        {/* Category Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6 gap-4 sm:gap-6">
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat.slug;
             return (

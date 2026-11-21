@@ -83,7 +83,7 @@ async function startServer() {
       ];
       const isPublicCacheable = publicCachePaths.some((p) => req.path.startsWith(p));
       if (isPublicCacheable) {
-        res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+        res.set('Cache-Control', 'no-cache');
       } else if (req.path.startsWith('/api/system/health') || req.path.startsWith('/api/messages') || req.path.startsWith('/api/auth')) {
         res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       }

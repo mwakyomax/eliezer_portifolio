@@ -64,6 +64,16 @@ export interface AdminUser {
   token?: string;
 }
 
+export interface PortfolioCategory {
+  id: string;
+  _id?: string;
+  name: string;
+  slug: string;
+  itemCount: string;
+  iconName: 'Code' | 'Smartphone' | 'Cpu' | 'Database' | 'Server' | 'Layout' | 'Network' | 'Terminal';
+  description: string;
+}
+
 export interface PortfolioSettings {
   _id?: string;
   fullName?: string;
@@ -78,11 +88,14 @@ export interface PortfolioSettings {
   email?: string;
   stats?: {
     yearsOfExperience?: number;
-    projectsCompleted?: number;
+    projectsCompleted?: number | string;
     satisfiedClients?: number;
-    certificationsCount?: number;
-    technologiesMastered?: number;
-    yearsExperience?: number;
+    certificationsCount?: number | string;
+    certifications?: number | string;
+    technologiesMastered?: number | string;
+    yearsExperience?: number | string;
+    rating?: number;
+    satisfiedUsers?: string;
   };
   statistics?: {
     projectsCompleted?: number;
@@ -120,6 +133,7 @@ export interface Project {
 
 export interface Skill {
   _id?: string;
+  id?: string;
   name: string;
   category: string;
   proficiency: number;
@@ -128,6 +142,7 @@ export interface Skill {
 
 export interface Experience {
   _id?: string;
+  id?: string;
   title: string;
   company: string;
   location?: string;
@@ -140,6 +155,7 @@ export interface Experience {
 
 export interface Education {
   _id?: string;
+  id?: string;
   degree: string;
   institution: string;
   fieldOfStudy?: string;
@@ -151,6 +167,7 @@ export interface Education {
 
 export interface Certification {
   _id?: string;
+  id?: string;
   name: string;
   issuer: string;
   issueDate: string;
@@ -171,10 +188,12 @@ export interface Service {
 
 export interface Message {
   _id?: string;
+  id?: string;
   name: string;
   email: string;
   subject: string;
   message: string;
   createdAt?: string;
   read?: boolean;
+  isRead?: boolean;
 }

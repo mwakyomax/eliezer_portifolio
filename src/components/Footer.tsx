@@ -1,16 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Github, 
-  Linkedin, 
-  Twitter, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  ArrowUp, 
-  Heart, 
+import {
+  Github,
+  Linkedin,
+  Mail,
+  Phone,
+  MapPin,
+  ArrowUp,
   Send,
-  ExternalLink,
   Shield
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -29,58 +26,67 @@ export const Footer: React.FC = () => {
     }
   };
 
+  const brandName = settings?.fullName || 'Elieza Mwakyoma';
+  const brandFirstName = brandName.split(' ')[0] || 'Elieza';
+
   return (
     <footer className="bg-[#180C11] text-white pt-16 pb-12 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Top Grid matching mockup footer */}
+
+        {/* Top Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/10 text-left">
-          
+
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 rounded-2xl bg-[#761A30] flex items-center justify-center text-white font-serif font-black text-xl shadow-md border border-white/10">
-                E
+                {brandFirstName.charAt(0).toUpperCase()}
               </div>
               <div className="flex items-baseline space-x-1">
                 <span className="font-serif font-black text-2xl tracking-tight text-white">
-                  Elieza
+                  {brandFirstName}
                 </span>
                 <span className="w-2 h-2 rounded-full bg-[#761A30]" />
               </div>
             </div>
 
             <p className="text-xs text-white/70 max-w-sm leading-relaxed">
-              Software developer and networker with a Bachelor of Science in Computer Science from St. Joseph University in Tanzania. Building robust full-stack web platforms, network architectures, and offline-first mobile apps.
+              {settings?.bio || 'Software developer and networker with a Bachelor of Science in Computer Science from St. Joseph University in Tanzania. Building robust full-stack web platforms, network architectures, and offline-first mobile apps.'}
             </p>
 
             {/* Social Icons */}
             <div className="flex items-center space-x-3 pt-2">
-              <a
-                href={settings.socialLinks.github}
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#761A30] text-white/80 hover:text-white flex items-center justify-center transition-all border border-white/10"
-                title="GitHub"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
-                href={settings.socialLinks.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#761A30] text-white/80 hover:text-white flex items-center justify-center transition-all border border-white/10"
-                title="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <a
-                href={`mailto:${settings.email}`}
-                className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#761A30] text-white/80 hover:text-white flex items-center justify-center transition-all border border-white/10"
-                title="Email"
-              >
-                <Mail className="w-4 h-4" />
-              </a>
+              {settings?.socialLinks?.github && (
+                <a
+                  href={settings.socialLinks.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#761A30] text-white/80 hover:text-white flex items-center justify-center transition-all border border-white/10"
+                  title="GitHub"
+                >
+                  <Github className="w-4 h-4" />
+                </a>
+              )}
+              {settings?.socialLinks?.linkedin && (
+                <a
+                  href={settings.socialLinks.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#761A30] text-white/80 hover:text-white flex items-center justify-center transition-all border border-white/10"
+                  title="LinkedIn"
+                >
+                  <Linkedin className="w-4 h-4" />
+                </a>
+              )}
+              {settings?.email && (
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-[#761A30] text-white/80 hover:text-white flex items-center justify-center transition-all border border-white/10"
+                  title="Email"
+                >
+                  <Mail className="w-4 h-4" />
+                </a>
+              )}
             </div>
           </div>
 
@@ -91,27 +97,27 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-xs text-white/70">
               <li>
-                <button onClick={() => scrollToSection('hero')} className="hover:text-white transition-colors">
+                <button type="button" onClick={() => scrollToSection('hero')} className="hover:text-white transition-colors">
                   Home
                 </button>
               </li>
               <li>
-                <button onClick={() => scrollToSection('popular-domains')} className="hover:text-white transition-colors">
+                <button type="button" onClick={() => scrollToSection('popular-domains')} className="hover:text-white transition-colors">
                   Core Disciplines
                 </button>
               </li>
               <li>
-                <button onClick={() => scrollToSection('featured-projects')} className="hover:text-white transition-colors">
+                <button type="button" onClick={() => scrollToSection('featured-projects')} className="hover:text-white transition-colors">
                   Featured Projects
                 </button>
               </li>
               <li>
-                <button onClick={() => scrollToSection('technical-skills')} className="hover:text-white transition-colors">
+                <button type="button" onClick={() => scrollToSection('technical-skills')} className="hover:text-white transition-colors">
                   Technical Stack
                 </button>
               </li>
               <li>
-                <button onClick={() => scrollToSection('tech-journal')} className="hover:text-white transition-colors">
+                <button type="button" onClick={() => scrollToSection('tech-journal')} className="hover:text-white transition-colors">
                   Engineering Journal
                 </button>
               </li>
@@ -139,24 +145,31 @@ export const Footer: React.FC = () => {
               Get In Touch
             </h4>
             <ul className="space-y-2.5 text-xs text-white/70">
-              <li className="flex items-center space-x-2">
-                <MapPin className="w-3.5 h-3.5 text-[#761A30] flex-shrink-0" />
-                <span>{settings.location}</span>
-              </li>
-              <li className="flex items-center space-x-2">
-                <Mail className="w-3.5 h-3.5 text-[#761A30] flex-shrink-0" />
-                <a href={`mailto:${settings.email}`} className="hover:text-white transition-colors truncate">
-                  {settings.email}
-                </a>
-              </li>
-              <li className="flex items-center space-x-2">
-                <Phone className="w-3.5 h-3.5 text-[#761A30] flex-shrink-0" />
-                <span>{settings.phone}</span>
-              </li>
+              {settings?.location && (
+                <li className="flex items-center space-x-2">
+                  <MapPin className="w-3.5 h-3.5 text-[#761A30] flex-shrink-0" />
+                  <span>{settings.location}</span>
+                </li>
+              )}
+              {settings?.email && (
+                <li className="flex items-center space-x-2">
+                  <Mail className="w-3.5 h-3.5 text-[#761A30] flex-shrink-0" />
+                  <a href={`mailto:${settings.email}`} className="hover:text-white transition-colors truncate">
+                    {settings.email}
+                  </a>
+                </li>
+              )}
+              {settings?.phone && (
+                <li className="flex items-center space-x-2">
+                  <Phone className="w-3.5 h-3.5 text-[#761A30] flex-shrink-0" />
+                  <span>{settings.phone}</span>
+                </li>
+              )}
               <li className="pt-2">
                 <button
+                  type="button"
                   onClick={() => setIsContactOpen(true)}
-                  className="px-4 py-2 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white text-[11px] font-bold tracking-wide uppercase transition-all flex items-center space-x-1.5"
+                  className="px-4 py-2 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white text-[11px] font-bold tracking-wide uppercase transition-all flex items-center space-x-1.5 cursor-pointer"
                 >
                   <span>Send Direct Message</span>
                   <Send className="w-3 h-3" />
@@ -169,8 +182,8 @@ export const Footer: React.FC = () => {
 
         {/* Bottom copyright row */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
-          <p>© {new Date().getFullYear()} Elieza Mwakyoma. All rights reserved.</p>
-          
+          <p>© {new Date().getFullYear()} {brandName}. All rights reserved.</p>
+
           <div className="flex items-center space-x-4">
             <Link
               to="/admin"
@@ -182,6 +195,7 @@ export const Footer: React.FC = () => {
             </Link>
             <span>St. Joseph University in Tanzania</span>
             <button
+              type="button"
               onClick={scrollToTop}
               className="p-2 rounded-full bg-white/5 hover:bg-white/10 text-white transition-colors"
               title="Scroll to top"

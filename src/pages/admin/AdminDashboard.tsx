@@ -1,21 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, AlertCircle, RefreshCw, X } from 'lucide-react';
+import { CheckCircle2, AlertCircle, RefreshCw, X, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { processGalleryImage } from '../../utils/imageUtils';
 import { SEO } from '../../components/SEO';
-import { 
-  PROJECTS_DATA,
-  SKILLS_DATA,
-  EXPERIENCE_DATA,
-  EDUCATION_DATA,
-  CERTIFICATIONS_DATA,
-  SERVICES_DATA,
-  PORTFOLIO_SETTINGS,
-  DEFAULT_PROFILE_IMAGE,
-  BLOG_ARTICLES
-} from '../../data/portfolioData';
 import { 
   fetchProjects, createProject, updateProject, deleteProject,
   fetchSkills, createSkill, updateSkill, deleteSkill,
@@ -100,6 +89,13 @@ export const AdminDashboard: React.FC = () => {
   const [tempFeatureInput, setTempFeatureInput] = useState<string>('');
 
   const [isSeeding, setIsSeeding] = useState<boolean>(false);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    title: string;
+    message: string;
+    confirmLabel?: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
+  const [isConfirming, setIsConfirming] = useState<boolean>(false);
 
   useEffect(() => {
     loadAllData();
@@ -120,52 +116,60 @@ export const AdminDashboard: React.FC = () => {
         fetchSettings().catch(() => null),
       ]);
 
-      const loadedProjects = pRes?.data?.data && pRes.data.data.length > 0 ? pRes.data.data : PROJECTS_DATA;
-      const loadedSkills = sRes?.data?.data && sRes.data.data.length > 0 ? sRes.data.data : SKILLS_DATA;
-      const loadedExp = eRes?.data?.data && eRes.data.data.length > 0 ? eRes.data.data : EXPERIENCE_DATA;
-      const loadedEdu = edRes?.data?.data && edRes.data.data.length > 0 ? edRes.data.data : EDUCATION_DATA;
-      const loadedCerts = cRes?.data?.data && cRes.data.data.length > 0 ? cRes.data.data : CERTIFICATIONS_DATA;
-      
-      setProjects(loadedProjects);
-      setSkills(loadedSkills);
-      setExperience(loadedExp);
-      setEducation(loadedEdu);
-      setCertifications(loadedCerts);
+      let hadFailure = false;
 
-      const loadedServices = servRes?.data?.data && servRes.data.data.length > 0 ? servRes.data.data : SERVICES_DATA;
-      setServices(loadedServices);
+      if (pRes?.data?.success && Array.isArray(pRes.data.data)) {
+        setProjects(pRes.data.data);
+        setContextProjects(pRes.data.data);
+      } else hadFailure = true;
 
-      let loadedArticles = BLOG_ARTICLES;
-      if (artRes?.data?.data && Array.isArray(artRes.data.data) && artRes.data.data.length > 0) {
-        loadedArticles = artRes.data.data;
-      } else {
-        try {
-          const cached = localStorage.getItem('elieza_portfolio_articles');
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed) && parsed.length > 0) loadedArticles = parsed;
-          }
-        } catch (e) {}
-      }
-      setArticles(loadedArticles);
+      if (sRes?.data?.success && Array.isArray(sRes.data.data)) {
+        setSkills(sRes.data.data);
+        setContextSkills(sRes.data.data);
+      } else hadFailure = true;
 
-      if (mRes?.data?.data) {
+      if (eRes?.data?.success && Array.isArray(eRes.data.data)) {
+        setExperience(eRes.data.data);
+        setContextExperiences(eRes.data.data);
+      } else hadFailure = true;
+
+      if (edRes?.data?.success && Array.isArray(edRes.data.data)) {
+        setEducation(edRes.data.data);
+        setContextEducations(edRes.data.data);
+      } else hadFailure = true;
+
+      if (cRes?.data?.success && Array.isArray(cRes.data.data)) {
+        setCertifications(cRes.data.data);
+        setContextCertifications(cRes.data.data);
+      } else hadFailure = true;
+
+      if (servRes?.data?.success && Array.isArray(servRes.data.data)) {
+        setServices(servRes.data.data);
+        setContextServices(servRes.data.data);
+      } else hadFailure = true;
+
+      if (artRes?.data?.success && Array.isArray(artRes.data.data)) {
+        setArticles(artRes.data.data);
+        setContextArticles(artRes.data.data);
+      } else hadFailure = true;
+
+      if (mRes?.data?.success && Array.isArray(mRes.data.data)) {
         setMessages(mRes.data.data);
       }
-      if (setRes?.data?.data) {
-        setSettings((prev: any) => {
-          const incoming = setRes.data.data;
-          const serverImg = incoming.profileImage;
-          const profileImage = (serverImg && serverImg.trim().length > 0)
-            ? serverImg
-            : (prev?.profileImage || '');
-          return { ...prev, ...incoming, profileImage };
-        });
+
+      if (setRes?.data?.success && setRes?.data?.data) {
+        setSettings(setRes.data.data);
+        updateSettingsState(setRes.data.data);
       } else {
-        setSettings((prev: any) => prev || (PORTFOLIO_SETTINGS as any));
+        hadFailure = true;
+      }
+
+      if (hadFailure) {
+        notify('Some datasets could not be retrieved from the server.', 'error');
       }
     } catch (err) {
       console.error('Error loading admin datasets:', err);
+      notify('Error loading dashboard records from server.', 'error');
     } finally {
       setLoading(false);
     }
@@ -205,7 +209,7 @@ export const AdminDashboard: React.FC = () => {
     navigate('/login');
   };
 
-  const unreadMessagesCount = messages.filter((m) => !m.read).length;
+  const unreadMessagesCount = messages.filter((m) => !(m.isRead ?? m.read)).length;
 
   // --- PROJECT HANDLERS ---
   const handleOpenNewProject = () => {
@@ -260,18 +264,23 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleDeleteProject = async (id: string, title: string) => {
-    if (window.confirm(`Are you sure you want to delete "${title}"?`)) {
-      try {
-        await deleteProject(id);
-        const updated = projects.filter((p) => p._id !== id && p.id !== id);
-        setProjects(updated);
-        setContextProjects(updated);
-        notify('Project removed.');
-      } catch (err: any) {
-        notify('Error deleting project', 'error');
-      }
-    }
+  const handleDeleteProject = (id: string, title: string) => {
+    setConfirmDialog({
+      title: 'Delete Project',
+      message: `Are you sure you want to permanently remove "${title}"?`,
+      confirmLabel: 'Delete Project',
+      onConfirm: async () => {
+        try {
+          await deleteProject(id);
+          const updated = projects.filter((p) => p._id !== id && p.id !== id);
+          setProjects(updated);
+          setContextProjects(updated);
+          notify('Project removed.');
+        } catch {
+          notify('Error deleting project', 'error');
+        }
+      },
+    });
   };
 
   // --- SKILL HANDLERS ---
@@ -320,18 +329,23 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleDeleteSkill = async (id: string) => {
-    if (window.confirm('Delete this skill?')) {
-      try {
-        await deleteSkill(id);
-        const updated = skills.filter((s) => s._id !== id && s.id !== id);
-        setSkills(updated);
-        setContextSkills(updated);
-        notify('Skill deleted.');
-      } catch (err: any) {
-        notify('Error deleting skill', 'error');
-      }
-    }
+  const handleDeleteSkill = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete Skill',
+      message: 'Are you sure you want to remove this technical skill?',
+      confirmLabel: 'Delete Skill',
+      onConfirm: async () => {
+        try {
+          await deleteSkill(id);
+          const updated = skills.filter((s) => s._id !== id && s.id !== id);
+          setSkills(updated);
+          setContextSkills(updated);
+          notify('Skill deleted.');
+        } catch {
+          notify('Error deleting skill', 'error');
+        }
+      },
+    });
   };
 
   // --- EXPERIENCE HANDLERS ---
@@ -399,18 +413,23 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleDeleteExperience = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this experience record?')) {
-      try {
-        await deleteExperience(id);
-        const updated = experience.filter((e) => e._id !== id && e.id !== id);
-        setExperience(updated);
-        setContextExperiences(updated);
-        notify('Experience deleted.');
-      } catch (err: any) {
-        notify('Error deleting experience', 'error');
-      }
-    }
+  const handleDeleteExperience = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete Experience Record',
+      message: 'Are you sure you want to delete this work experience record?',
+      confirmLabel: 'Delete Record',
+      onConfirm: async () => {
+        try {
+          await deleteExperience(id);
+          const updated = experience.filter((e) => e._id !== id && e.id !== id);
+          setExperience(updated);
+          setContextExperiences(updated);
+          notify('Experience deleted.');
+        } catch {
+          notify('Error deleting experience', 'error');
+        }
+      },
+    });
   };
 
   // --- EDUCATION HANDLERS ---
@@ -462,18 +481,23 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleDeleteEducation = async (id: string) => {
-    if (window.confirm('Delete this education entry?')) {
-      try {
-        await deleteEducation(id);
-        const updated = education.filter((e) => e._id !== id && e.id !== id);
-        setEducation(updated);
-        setContextEducations(updated);
-        notify('Education record deleted.');
-      } catch (err: any) {
-        notify('Error deleting education', 'error');
-      }
-    }
+  const handleDeleteEducation = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete Education Entry',
+      message: 'Are you sure you want to delete this education entry?',
+      confirmLabel: 'Delete Entry',
+      onConfirm: async () => {
+        try {
+          await deleteEducation(id);
+          const updated = education.filter((e) => e._id !== id && e.id !== id);
+          setEducation(updated);
+          setContextEducations(updated);
+          notify('Education record deleted.');
+        } catch {
+          notify('Error deleting education', 'error');
+        }
+      },
+    });
   };
 
   // --- CERTIFICATION HANDLERS ---
@@ -524,18 +548,23 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleDeleteCertification = async (id: string) => {
-    if (window.confirm('Delete this certification?')) {
-      try {
-        await deleteCertification(id);
-        const updated = certifications.filter((c) => c._id !== id && c.id !== id);
-        setCertifications(updated);
-        setContextCertifications(updated);
-        notify('Certification deleted.');
-      } catch (err: any) {
-        notify('Error deleting certification', 'error');
-      }
-    }
+  const handleDeleteCertification = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete Certification',
+      message: 'Are you sure you want to remove this certification?',
+      confirmLabel: 'Delete Certification',
+      onConfirm: async () => {
+        try {
+          await deleteCertification(id);
+          const updated = certifications.filter((c) => c._id !== id && c.id !== id);
+          setCertifications(updated);
+          setContextCertifications(updated);
+          notify('Certification deleted.');
+        } catch {
+          notify('Error deleting certification', 'error');
+        }
+      },
+    });
   };
 
   // --- SERVICE HANDLERS ---
@@ -586,18 +615,23 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleDeleteService = async (id: string) => {
-    if (window.confirm('Delete this service?')) {
-      try {
-        await deleteService(id);
-        const updated = services.filter((s) => s._id !== id && s.id !== id);
-        setServices(updated);
-        setContextServices(updated);
-        notify('Service removed.');
-      } catch (err: any) {
-        notify('Error deleting service', 'error');
-      }
-    }
+  const handleDeleteService = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete Service Offering',
+      message: 'Are you sure you want to remove this service offering?',
+      confirmLabel: 'Delete Service',
+      onConfirm: async () => {
+        try {
+          await deleteService(id);
+          const updated = services.filter((s) => s._id !== id && s.id !== id);
+          setServices(updated);
+          setContextServices(updated);
+          notify('Service removed.');
+        } catch {
+          notify('Error deleting service', 'error');
+        }
+      },
+    });
   };
 
   // --- ARTICLE / TECH JOURNAL HANDLERS ---
@@ -628,27 +662,22 @@ export const AdminDashboard: React.FC = () => {
     try {
       const id = editingItem.id || editingItem._id;
       if (isNew) {
-        const res = await createArticle(editingItem).catch(() => null);
-        const newArt: BlogArticle = res?.data?.data || {
-          ...editingItem,
-          id: 'art_' + Date.now(),
-          _id: 'art_' + Date.now(),
-        };
-        const updated = [newArt, ...articles];
+        const res = await createArticle(editingItem);
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to publish article');
+        }
+        const updated = [res.data.data, ...articles];
         setArticles(updated);
         setContextArticles(updated);
-        try {
-          localStorage.setItem('elieza_portfolio_articles', JSON.stringify(updated));
-        } catch (e) {}
         notify('Technical article published successfully!');
       } else {
-        await updateArticle(id, editingItem).catch(() => null);
-        const updated = articles.map((a) => (a.id === id || (a as any)._id === id ? { ...a, ...editingItem } : a));
+        const res = await updateArticle(id, editingItem);
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to update article');
+        }
+        const updated = articles.map((a) => (a.id === id || (a as any)._id === id ? res.data.data : a));
         setArticles(updated);
         setContextArticles(updated);
-        try {
-          localStorage.setItem('elieza_portfolio_articles', JSON.stringify(updated));
-        } catch (e) {}
         notify('Technical article details & image updated successfully!');
       }
       setModalType(null);
@@ -658,20 +687,26 @@ export const AdminDashboard: React.FC = () => {
     }
   };
 
-  const handleDeleteArticle = async (id: string, title: string) => {
-    if (!window.confirm(`Are you sure you want to delete "${title}"?`)) return;
-    try {
-      await deleteArticle(id).catch(() => null);
-      const updated = articles.filter((a) => a.id !== id && (a as any)._id !== id);
-      setArticles(updated);
-      setContextArticles(updated);
-      try {
-        localStorage.setItem('elieza_portfolio_articles', JSON.stringify(updated));
-      } catch (e) {}
-      notify('Article removed successfully.');
-    } catch (err: any) {
-      notify(err.response?.data?.message || err.message || 'Failed to delete article', 'error');
-    }
+  const handleDeleteArticle = (id: string, title: string) => {
+    setConfirmDialog({
+      title: 'Delete Article',
+      message: `Are you sure you want to permanently remove "${title}"?`,
+      confirmLabel: 'Delete Article',
+      onConfirm: async () => {
+        try {
+          const res = await deleteArticle(id);
+          if (!res.data?.success) {
+            throw new Error(res.data?.message || 'Failed to delete article');
+          }
+          const updated = articles.filter((a) => a.id !== id && (a as any)._id !== id);
+          setArticles(updated);
+          setContextArticles(updated);
+          notify('Article removed successfully.');
+        } catch (err: any) {
+          notify(err.response?.data?.message || err.message || 'Failed to delete article', 'error');
+        }
+      },
+    });
   };
 
   // --- MESSAGE HANDLERS ---
@@ -679,24 +714,31 @@ export const AdminDashboard: React.FC = () => {
     try {
       const res = await toggleMessageRead(id, !currentRead);
       if (res.data.success) {
-        setMessages(messages.map((m) => (m._id === id || m.id === id ? { ...m, read: !currentRead } : m)));
-        notify(!currentRead ? 'Message marked as read' : 'Message marked as unread');
+        const serverMsg = res.data.data;
+        const nextRead = serverMsg ? Boolean(serverMsg.isRead ?? serverMsg.read ?? !currentRead) : !currentRead;
+        setMessages(messages.map((m) => (m._id === id || m.id === id ? { ...m, ...(serverMsg || {}), isRead: nextRead, read: nextRead } : m)));
+        notify(nextRead ? 'Message marked as read' : 'Message marked as unread');
       }
-    } catch (err) {
+    } catch {
       notify('Failed to update message status', 'error');
     }
   };
 
-  const handleDeleteMessage = async (id: string) => {
-    if (window.confirm('Delete this message?')) {
-      try {
-        await deleteMessage(id);
-        setMessages(messages.filter((m) => m._id !== id && m.id !== id));
-        notify('Message deleted.');
-      } catch (err) {
-        notify('Failed to delete message', 'error');
-      }
-    }
+  const handleDeleteMessage = (id: string) => {
+    setConfirmDialog({
+      title: 'Delete Message',
+      message: 'Are you sure you want to permanently delete this client inquiry?',
+      confirmLabel: 'Delete Message',
+      onConfirm: async () => {
+        try {
+          await deleteMessage(id);
+          setMessages(messages.filter((m) => m._id !== id && m.id !== id));
+          notify('Message deleted.');
+        } catch {
+          notify('Failed to delete message', 'error');
+        }
+      },
+    });
   };
 
   // --- SETTINGS & IMAGE HANDLERS ---
@@ -744,16 +786,16 @@ export const AdminDashboard: React.FC = () => {
     if (settings) {
       const newSettings = {
         ...settings,
-        profileImage: DEFAULT_PROFILE_IMAGE
+        profileImage: ''
       };
       setSettings(newSettings);
       updateSettingsState(newSettings);
       setImageMeta(null);
       try {
-        const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = newSettings;
+        const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = newSettings as any;
         await updateSettings(cleanUpdate);
-      } catch (e) {}
-      notify('Reset to original Elieza portrait.');
+      } catch {}
+      notify('Reset to monogram crest avatar.');
     }
   };
 
@@ -1112,6 +1154,50 @@ export const AdminDashboard: React.FC = () => {
         handleSaveService={handleSaveService}
         handleSaveArticle={handleSaveArticle}
       />
+
+      {/* Delete Confirmation Modal (replaces window.confirm for iframe compatibility) */}
+      {confirmDialog && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
+          <div className="bg-white w-full max-w-md rounded-3xl border border-[#F1EBEB] shadow-2xl p-6 space-y-5 animate-in zoom-in-95">
+            <div className="flex items-start space-x-3">
+              <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-base font-black text-[#18181B]">{confirmDialog.title}</h3>
+                <p className="text-xs text-[#52525B] mt-1 leading-relaxed">{confirmDialog.message}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[#F1EBEB]">
+              <button
+                type="button"
+                disabled={isConfirming}
+                onClick={() => setConfirmDialog(null)}
+                className="px-5 py-2.5 rounded-full text-xs font-bold text-[#52525B] hover:bg-[#FAFAFA] cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isConfirming}
+                onClick={async () => {
+                  setIsConfirming(true);
+                  try {
+                    await confirmDialog.onConfirm();
+                  } finally {
+                    setIsConfirming(false);
+                    setConfirmDialog(null);
+                  }
+                }}
+                className="px-6 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs uppercase tracking-wider shadow-sm cursor-pointer disabled:opacity-50"
+              >
+                {isConfirming ? 'Deleting...' : (confirmDialog.confirmLabel || 'Delete')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

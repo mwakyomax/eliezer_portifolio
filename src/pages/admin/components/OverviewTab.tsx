@@ -1,8 +1,8 @@
 import React from 'react';
-import { 
-  FolderKanban, Code2, Briefcase, Mail, Plus, ArrowUpRight, 
-  Sparkles, CheckCircle2, Clock, MessageSquare, Send, User, 
-  ExternalLink, ArrowRight, Shield, Award, GraduationCap, RefreshCw
+import {
+  FolderKanban, Code2, Briefcase, Mail, Plus,
+  Sparkles, Clock, MessageSquare, Send,
+  ArrowRight, Shield, RefreshCw
 } from 'lucide-react';
 import { Project, Skill, Experience, Message, PortfolioSettings } from '../../../types';
 
@@ -20,6 +20,8 @@ interface OverviewTabProps {
   isSeeding: boolean;
 }
 
+const isMsgRead = (m: Message) => Boolean(m.isRead ?? m.read);
+
 export const OverviewTab: React.FC<OverviewTabProps> = ({
   projects,
   skills,
@@ -33,12 +35,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   onSeedDatabase,
   isSeeding,
 }) => {
-  const unreadMessages = messages.filter((m) => !m.read);
+  const unreadMessages = messages.filter((m) => !isMsgRead(m));
   const recentMessages = messages.slice(0, 5);
 
   const featuredProjectsCount = projects.filter((p) => p.featured).length;
-  const avgProficiency = skills.length > 0 
-    ? Math.round(skills.reduce((acc, s) => acc + (s.proficiency || 80), 0) / skills.length) 
+  const avgProficiency = skills.length > 0
+    ? Math.round(skills.reduce((acc, s) => acc + (s.proficiency || 80), 0) / skills.length)
     : 0;
 
   const currentRole = experience.find((e) => e.current) || experience[0];
@@ -69,6 +71,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           {/* Action Hub in Hero */}
           <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
             <button
+              type="button"
               onClick={onOpenNewProject}
               className="px-4 py-2.5 rounded-full bg-white text-[#761A30] hover:bg-white/90 text-xs font-black uppercase tracking-wider transition-all shadow-md flex items-center space-x-1.5 cursor-pointer shrink-0"
             >
@@ -76,6 +79,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <span>Publish Project</span>
             </button>
             <button
+              type="button"
               onClick={onOpenNewExperience}
               className="px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer shrink-0"
             >
@@ -83,6 +87,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               <span>Add Role</span>
             </button>
             <button
+              type="button"
               onClick={() => onNavigateTab('messages')}
               className="relative px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-all flex items-center space-x-1.5 cursor-pointer shrink-0"
             >
@@ -220,6 +225,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             </div>
 
             <button
+              type="button"
               onClick={() => onNavigateTab('messages')}
               className="text-xs font-bold text-[#761A30] hover:underline inline-flex items-center space-x-1"
             >
@@ -237,19 +243,20 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           ) : (
             <div className="space-y-3">
               {recentMessages.map((msg) => {
-                const id = msg._id || msg.id;
+                const id = msg._id || msg.id || '';
+                const read = isMsgRead(msg);
                 return (
                   <div
                     key={id}
                     className={`p-4 rounded-2xl border transition-all ${
-                      msg.read 
-                        ? 'bg-[#FAFAFA] border-[#E4E4E7]' 
+                      read
+                        ? 'bg-[#FAFAFA] border-[#E4E4E7]'
                         : 'bg-[#FAF3F5]/60 border-[#F4ECEE] shadow-2xs'
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                       <div className="flex items-center space-x-2.5 min-w-0">
-                        <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${msg.read ? 'bg-slate-300' : 'bg-[#761A30] ring-4 ring-[#761A30]/20'}`} />
+                        <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${read ? 'bg-slate-300' : 'bg-[#761A30] ring-4 ring-[#761A30]/20'}`} />
                         <span className="font-bold text-sm text-[#18181B] truncate">{msg.name}</span>
                         <span className="text-xs text-[#71717A] truncate">&lt;{msg.email}&gt;</span>
                       </div>
@@ -260,14 +267,15 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                           <span>{new Date(msg.createdAt).toLocaleDateString()}</span>
                         </span>
                         <button
-                          onClick={() => onToggleMessageRead(id, !!msg.read)}
+                          type="button"
+                          onClick={() => onToggleMessageRead(id, read)}
                           className={`text-[11px] font-bold px-2 py-0.5 rounded-full transition-colors ${
-                            msg.read 
-                              ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' 
+                            read
+                              ? 'bg-slate-200 text-slate-700 hover:bg-slate-300'
                               : 'bg-[#761A30] text-white hover:bg-[#5E1426]'
                           }`}
                         >
-                          {msg.read ? 'Mark Unread' : 'Mark Read'}
+                          {read ? 'Mark Unread' : 'Mark Read'}
                         </button>
                         <a
                           href={`mailto:${msg.email}?subject=Re: ${encodeURIComponent(msg.subject || 'Portfolio Inquiry')}`}
@@ -300,6 +308,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 Profile Identity
               </h3>
               <button
+                type="button"
                 onClick={() => onNavigateTab('settings')}
                 className="text-xs font-bold text-[#761A30] hover:underline"
               >
@@ -354,6 +363,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             </div>
 
             <button
+              type="button"
               onClick={() => onNavigateTab('settings')}
               className="w-full py-2.5 rounded-2xl bg-[#FAF3F5] text-[#761A30] hover:bg-[#761A30] hover:text-white font-bold text-xs transition-all border border-[#F4ECEE] cursor-pointer"
             >
@@ -373,6 +383,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               Ensure all default projects, skills, education, and credentials are fully loaded into MongoDB.
             </p>
             <button
+              type="button"
               onClick={onSeedDatabase}
               disabled={isSeeding}
               className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-all flex items-center justify-center space-x-2 cursor-pointer shadow-xs disabled:opacity-50"

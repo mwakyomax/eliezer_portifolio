@@ -418,7 +418,7 @@ export const SystemOptimizationTab: React.FC<SystemOptimizationTabProps> = ({ no
               },
               {
                 title: 'HTTP Cache-Control & ETag Headers',
-                desc: 'Configured with public max-age=30s and stale-while-revalidate=60s for public data.',
+                desc: 'Configured with no-cache and ETag revalidation so public API mutations reflect immediately.',
                 status: 'Active',
               },
               {

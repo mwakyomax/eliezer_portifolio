@@ -8,9 +8,9 @@ import {
   Service, 
   Message, 
   PortfolioSettings,
-  BlogArticle 
+  BlogArticle,
+  PortfolioCategory
 } from '../types';
-import { PortfolioCategory } from '../data/portfolioData';
 
 // AUTHORITATIVE local backend URL (served by Express on port 3000):
 const API_URL = '/api';

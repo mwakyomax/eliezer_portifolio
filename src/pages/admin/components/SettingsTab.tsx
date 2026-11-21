@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { 
-  User, Image as ImageIcon, Camera, Upload, RotateCcw, 
-  Trash2, Sliders, Droplets, CheckCircle, Save, Sparkles, 
-  MapPin, Phone, Mail, Github, Globe, FileText, Zap
+import {
+  User, Camera, Upload, RotateCcw,
+  Trash2, Sliders, Droplets, CheckCircle, Save, Zap
 } from 'lucide-react';
 import { PortfolioSettings } from '../../../types';
 import { useLiquidNav } from '../../../context/LiquidNavContext';
@@ -29,7 +28,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onRemovePhoto,
   onFileSelect,
   profileInputRef,
-  isProcessingImage,
+  isProcessingImage: _isProcessingImage,
   imageMeta,
   notify,
   onNavigateTab,
@@ -64,6 +63,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
 
         <button
+          type="button"
           onClick={handleSave}
           disabled={isSaving}
           className="flex items-center justify-center space-x-2 px-6 py-3 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer shrink-0 disabled:opacity-50"
@@ -86,6 +86,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           return (
             <button
               key={sec.id}
+              type="button"
               onClick={() => setActiveSection(sec.id as any)}
               className={`flex items-center space-x-2 px-4 py-2.5 rounded-2xl text-xs font-bold shrink-0 transition-all cursor-pointer ${
                 isActive
@@ -238,7 +239,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                     className="px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-[#52525B] text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset Original Elieza Photo</span>
+                    <span>Use Monogram Avatar</span>
                   </button>
 
                   <button
@@ -385,12 +386,15 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <div className="p-4 rounded-2xl bg-[#FAF9FA] border border-[#E4E4E7] space-y-2">
               <label className="text-xs font-bold text-[#18181B]">Projects Completed</label>
               <input
-                type="text"
-                value={settings.stats?.projectsCompleted || '25+'}
-                onChange={(e) => onUpdateSettings({
-                  ...settings,
-                  stats: { ...settings.stats, projectsCompleted: e.target.value }
-                })}
+                type="number"
+                min={0}
+                value={settings.stats?.projectsCompleted ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value === '' ? 0 : Math.max(0, Number(e.target.value));
+                  const nextStats = { ...settings.stats, projectsCompleted: val };
+                  onUpdateSettings({ ...settings, stats: nextStats, statistics: { ...settings.statistics, ...nextStats } });
+                }}
+                placeholder="0"
                 className="w-full p-2.5 rounded-xl bg-white border border-[#E4E4E7] text-sm font-bold text-[#18181B] focus:outline-none focus:border-[#761A30]"
               />
             </div>
@@ -398,12 +402,15 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <div className="p-4 rounded-2xl bg-[#FAF9FA] border border-[#E4E4E7] space-y-2">
               <label className="text-xs font-bold text-[#18181B]">Years Experience</label>
               <input
-                type="text"
-                value={settings.stats?.yearsExperience || '4+'}
-                onChange={(e) => onUpdateSettings({
-                  ...settings,
-                  stats: { ...settings.stats, yearsExperience: e.target.value }
-                })}
+                type="number"
+                min={0}
+                value={settings.stats?.yearsExperience ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value === '' ? 0 : Math.max(0, Number(e.target.value));
+                  const nextStats = { ...settings.stats, yearsExperience: val };
+                  onUpdateSettings({ ...settings, stats: nextStats, statistics: { ...settings.statistics, ...nextStats } });
+                }}
+                placeholder="0"
                 className="w-full p-2.5 rounded-xl bg-white border border-[#E4E4E7] text-sm font-bold text-[#18181B] focus:outline-none focus:border-[#761A30]"
               />
             </div>
@@ -411,12 +418,15 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <div className="p-4 rounded-2xl bg-[#FAF9FA] border border-[#E4E4E7] space-y-2">
               <label className="text-xs font-bold text-[#18181B]">Technologies Mastered</label>
               <input
-                type="text"
-                value={settings.stats?.technologiesMastered || '20+'}
-                onChange={(e) => onUpdateSettings({
-                  ...settings,
-                  stats: { ...settings.stats, technologiesMastered: e.target.value }
-                })}
+                type="number"
+                min={0}
+                value={settings.stats?.technologiesMastered ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value === '' ? 0 : Math.max(0, Number(e.target.value));
+                  const nextStats = { ...settings.stats, technologiesMastered: val };
+                  onUpdateSettings({ ...settings, stats: nextStats, statistics: { ...settings.statistics, ...nextStats } });
+                }}
+                placeholder="0"
                 className="w-full p-2.5 rounded-xl bg-white border border-[#E4E4E7] text-sm font-bold text-[#18181B] focus:outline-none focus:border-[#761A30]"
               />
             </div>
@@ -424,12 +434,15 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <div className="p-4 rounded-2xl bg-[#FAF9FA] border border-[#E4E4E7] space-y-2">
               <label className="text-xs font-bold text-[#18181B]">Industry Certifications</label>
               <input
-                type="text"
-                value={settings.stats?.certifications || '6+'}
-                onChange={(e) => onUpdateSettings({
-                  ...settings,
-                  stats: { ...settings.stats, certifications: e.target.value }
-                })}
+                type="number"
+                min={0}
+                value={settings.stats?.certificationsCount ?? ''}
+                onChange={(e) => {
+                  const val = e.target.value === '' ? 0 : Math.max(0, Number(e.target.value));
+                  const nextStats = { ...settings.stats, certificationsCount: val };
+                  onUpdateSettings({ ...settings, stats: nextStats, statistics: { ...settings.statistics, ...nextStats } });
+                }}
+                placeholder="0"
                 className="w-full p-2.5 rounded-xl bg-white border border-[#E4E4E7] text-sm font-bold text-[#18181B] focus:outline-none focus:border-[#761A30]"
               />
             </div>
@@ -457,12 +470,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 { id: 'crystal', label: 'Crystal Clear', desc: 'Ultra-pure refraction' },
                 { id: 'burgundy', label: 'Deep Burgundy', desc: 'Velvet signature tint' },
                 { id: 'minimal', label: 'Minimalist Clean', desc: 'Pure neutral border' },
-                { id: 'obsidian', label: 'Obsidian Dark', desc: 'Smoked glass & neon' },
+                { id: 'dark-glass', label: 'Obsidian Dark', desc: 'Smoked glass & neon' },
               ].map((theme) => {
                 const isSelected = liquidConfig.theme === theme.id;
                 return (
                   <button
                     key={theme.id}
+                    type="button"
                     onClick={() => {
                       updateLiquidConfig({ theme: theme.id as any });
                       notify(`Theme updated to ${theme.label}`);

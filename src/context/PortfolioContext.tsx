@@ -1,19 +1,17 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Project, Skill, Experience, Education, Certification, Service, BlogArticle, Message, PortfolioSettings } from '../types';
-import { 
-  PORTFOLIO_SETTINGS, 
-  PROJECTS_DATA, 
-  DOMAIN_CATEGORIES, 
-  BLOG_ARTICLES, 
-  SKILLS_DATA, 
-  EXPERIENCE_DATA, 
-  EDUCATION_DATA, 
-  CERTIFICATIONS_DATA,
-  SERVICES_DATA,
-  PortfolioCategory 
-} from '../data/portfolioData';
-import { 
-  sendMessage as sendApiMessage, 
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import {
+  Project,
+  Skill,
+  Experience,
+  Education,
+  Certification,
+  Service,
+  BlogArticle,
+  PortfolioSettings,
+  PortfolioCategory
+} from '../types';
+import {
+  sendMessage as sendApiMessage,
   fetchSettings,
   fetchProjects,
   fetchSkills,
@@ -25,8 +23,32 @@ import {
   fetchCategories
 } from '../services/api';
 
+const EMPTY_SETTINGS: PortfolioSettings = {
+  fullName: '',
+  title: '',
+  tagline: '',
+  bio: '',
+  profileImage: '',
+  cvUrl: '',
+  location: '',
+  email: '',
+  phone: '',
+  stats: {
+    projectsCompleted: 0,
+    technologiesMastered: 0,
+    yearsExperience: 0,
+    certificationsCount: 0,
+  },
+  socialLinks: {
+    github: '',
+    linkedin: '',
+    email: '',
+    twitter: '',
+  },
+};
+
 interface PortfolioContextType {
-  settings: typeof PORTFOLIO_SETTINGS;
+  settings: PortfolioSettings;
   projects: Project[];
   setProjects: (projects: Project[] | ((prev: Project[]) => Project[])) => void;
   categories: PortfolioCategory[];
@@ -42,6 +64,7 @@ interface PortfolioContextType {
   setCertifications: (certifications: Certification[] | ((prev: Certification[]) => Certification[])) => void;
   services: Service[];
   setServices: (services: Service[] | ((prev: Service[]) => Service[])) => void;
+  isLoading: boolean;
 
   // Filter & Search
   selectedCategory: string;
@@ -78,120 +101,56 @@ interface PortfolioContextType {
 
   // Actions
   sendContactMessage: (data: { name: string; email: string; subject: string; message: string }) => Promise<boolean>;
-  updateSettingsState: (newSettings: Partial<typeof PORTFOLIO_SETTINGS>) => void;
+  updateSettingsState: (newSettings: Partial<PortfolioSettings>) => void;
   reloadPortfolioData: () => Promise<void>;
 }
 
 const PortfolioContext = createContext<PortfolioContextType | undefined>(undefined);
 
+const readCachedArray = <T,>(key: string): T[] => {
+  try {
+    const cached = localStorage.getItem(key);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignore corrupted cache
+  }
+  return [];
+};
+
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Settings with persistent localStorage cache
-  const [settings, setSettings] = useState(() => {
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const [settings, setSettings] = useState<PortfolioSettings>(() => {
     try {
       const cached = localStorage.getItem('elieza_portfolio_settings');
       if (cached) {
-        return { ...PORTFOLIO_SETTINGS, ...JSON.parse(cached) };
+        return { ...EMPTY_SETTINGS, ...JSON.parse(cached) };
       }
-    } catch (e) {}
-    return PORTFOLIO_SETTINGS;
+    } catch {
+      // ignore
+    }
+    return EMPTY_SETTINGS;
   });
 
-  // Projects with persistent localStorage cache
-  const [projects, setProjectsState] = useState<Project[]>(() => {
-    try {
-      const cached = localStorage.getItem('elieza_portfolio_projects');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return PROJECTS_DATA;
-  });
-
-  // Skills with persistent localStorage cache
-  const [skills, setSkillsState] = useState<Skill[]>(() => {
-    try {
-      const cached = localStorage.getItem('elieza_portfolio_skills');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return SKILLS_DATA;
-  });
-
-  // Experience with persistent localStorage cache
-  const [experiences, setExperiencesState] = useState<Experience[]>(() => {
-    try {
-      const cached = localStorage.getItem('elieza_portfolio_experience');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return EXPERIENCE_DATA;
-  });
-
-  // Education with persistent localStorage cache
-  const [educations, setEducationsState] = useState<Education[]>(() => {
-    try {
-      const cached = localStorage.getItem('elieza_portfolio_education');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return EDUCATION_DATA;
-  });
-
-  // Certifications with persistent localStorage cache
-  const [certifications, setCertificationsState] = useState<Certification[]>(() => {
-    try {
-      const cached = localStorage.getItem('elieza_portfolio_certifications');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return CERTIFICATIONS_DATA;
-  });
-
-  // Services with persistent localStorage cache
-  const [services, setServicesState] = useState<Service[]>(() => {
-    try {
-      const cached = localStorage.getItem('elieza_portfolio_services');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return SERVICES_DATA;
-  });
-
-  // Articles with persistent localStorage cache
-  const [articles, setArticlesState] = useState<BlogArticle[]>(() => {
-    try {
-      const cached = localStorage.getItem('elieza_portfolio_articles');
-      if (cached) {
-        const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      }
-    } catch (e) {}
-    return BLOG_ARTICLES;
-  });
-
-  const [categories, setCategories] = useState<PortfolioCategory[]>(DOMAIN_CATEGORIES);
+  const [projects, setProjectsState] = useState<Project[]>(() => readCachedArray<Project>('elieza_portfolio_projects'));
+  const [skills, setSkillsState] = useState<Skill[]>(() => readCachedArray<Skill>('elieza_portfolio_skills'));
+  const [experiences, setExperiencesState] = useState<Experience[]>(() => readCachedArray<Experience>('elieza_portfolio_experience'));
+  const [educations, setEducationsState] = useState<Education[]>(() => readCachedArray<Education>('elieza_portfolio_education'));
+  const [certifications, setCertificationsState] = useState<Certification[]>(() => readCachedArray<Certification>('elieza_portfolio_certifications'));
+  const [services, setServicesState] = useState<Service[]>(() => readCachedArray<Service>('elieza_portfolio_services'));
+  const [articles, setArticlesState] = useState<BlogArticle[]>(() => readCachedArray<BlogArticle>('elieza_portfolio_articles'));
+  const [categories, setCategoriesState] = useState<PortfolioCategory[]>(() => readCachedArray<PortfolioCategory>('elieza_portfolio_categories'));
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Synchronized state setters that immediately persist to localStorage
   const setArticles = (updater: BlogArticle[] | ((prev: BlogArticle[]) => BlogArticle[])) => {
     setArticlesState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        localStorage.setItem('elieza_portfolio_articles', JSON.stringify(next));
-      } catch (e) {}
+      try { localStorage.setItem('elieza_portfolio_articles', JSON.stringify(next)); } catch {}
       return next;
     });
   };
@@ -199,9 +158,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const setProjects = (updater: Project[] | ((prev: Project[]) => Project[])) => {
     setProjectsState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        localStorage.setItem('elieza_portfolio_projects', JSON.stringify(next));
-      } catch (e) {}
+      try { localStorage.setItem('elieza_portfolio_projects', JSON.stringify(next)); } catch {}
       return next;
     });
   };
@@ -209,9 +166,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const setSkills = (updater: Skill[] | ((prev: Skill[]) => Skill[])) => {
     setSkillsState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        localStorage.setItem('elieza_portfolio_skills', JSON.stringify(next));
-      } catch (e) {}
+      try { localStorage.setItem('elieza_portfolio_skills', JSON.stringify(next)); } catch {}
       return next;
     });
   };
@@ -219,9 +174,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const setExperiences = (updater: Experience[] | ((prev: Experience[]) => Experience[])) => {
     setExperiencesState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        localStorage.setItem('elieza_portfolio_experience', JSON.stringify(next));
-      } catch (e) {}
+      try { localStorage.setItem('elieza_portfolio_experience', JSON.stringify(next)); } catch {}
       return next;
     });
   };
@@ -229,9 +182,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const setEducations = (updater: Education[] | ((prev: Education[]) => Education[])) => {
     setEducationsState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        localStorage.setItem('elieza_portfolio_education', JSON.stringify(next));
-      } catch (e) {}
+      try { localStorage.setItem('elieza_portfolio_education', JSON.stringify(next)); } catch {}
       return next;
     });
   };
@@ -239,9 +190,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const setCertifications = (updater: Certification[] | ((prev: Certification[]) => Certification[])) => {
     setCertificationsState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        localStorage.setItem('elieza_portfolio_certifications', JSON.stringify(next));
-      } catch (e) {}
+      try { localStorage.setItem('elieza_portfolio_certifications', JSON.stringify(next)); } catch {}
       return next;
     });
   };
@@ -249,14 +198,17 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const setServices = (updater: Service[] | ((prev: Service[]) => Service[])) => {
     setServicesState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        localStorage.setItem('elieza_portfolio_services', JSON.stringify(next));
-      } catch (e) {}
+      try { localStorage.setItem('elieza_portfolio_services', JSON.stringify(next)); } catch {}
       return next;
     });
   };
 
-  const loadLive = async () => {
+  const setCategories = (next: PortfolioCategory[]) => {
+    setCategoriesState(next);
+    try { localStorage.setItem('elieza_portfolio_categories', JSON.stringify(next)); } catch {}
+  };
+
+  const loadLive = useCallback(async () => {
     try {
       const [p, s, e, ed, c, st, art, cat, serv] = await Promise.all([
         fetchProjects().catch(() => null),
@@ -270,53 +222,55 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         fetchServices().catch(() => null),
       ]);
 
-      if (p?.data?.data && Array.isArray(p.data.data) && p.data.data.length > 0) {
+      if (p?.data?.success && Array.isArray(p.data.data)) {
         setProjects(p.data.data);
       }
-      if (s?.data?.data && Array.isArray(s.data.data) && s.data.data.length > 0) {
+      if (s?.data?.success && Array.isArray(s.data.data)) {
         setSkills(s.data.data);
       }
-      if (e?.data?.data && Array.isArray(e.data.data) && e.data.data.length > 0) {
+      if (e?.data?.success && Array.isArray(e.data.data)) {
         setExperiences(e.data.data);
       }
-      if (ed?.data?.data && Array.isArray(ed.data.data) && ed.data.data.length > 0) {
+      if (ed?.data?.success && Array.isArray(ed.data.data)) {
         setEducations(ed.data.data);
       }
-      if (c?.data?.data && Array.isArray(c.data.data) && c.data.data.length > 0) {
+      if (c?.data?.success && Array.isArray(c.data.data)) {
         setCertifications(c.data.data);
       }
-      if (serv?.data?.data && Array.isArray(serv.data.data) && serv.data.data.length > 0) {
+      if (serv?.data?.success && Array.isArray(serv.data.data)) {
         setServices(serv.data.data);
       }
-      if (art?.data?.data && Array.isArray(art.data.data) && art.data.data.length > 0) {
+      if (art?.data?.success && Array.isArray(art.data.data)) {
         setArticles(art.data.data);
       }
-      if (cat?.data?.data && Array.isArray(cat.data.data) && cat.data.data.length > 0) {
+      if (cat?.data?.success && Array.isArray(cat.data.data)) {
         setCategories(cat.data.data);
       }
-      if (st?.data?.data) {
+      if (st?.data?.success && st?.data?.data) {
         setSettings((prev) => {
           const incoming = st.data.data;
-          const serverImg = incoming.profileImage;
-          const profileImage = (serverImg && serverImg.trim().length > 0)
-            ? serverImg
-            : (prev?.profileImage || '');
-          const merged = { ...prev, ...incoming, profileImage };
+          const merged = {
+            ...EMPTY_SETTINGS,
+            ...prev,
+            ...incoming,
+            profileImage: incoming.profileImage !== undefined ? incoming.profileImage : (prev?.profileImage || ''),
+          };
           try {
             localStorage.setItem('elieza_portfolio_settings', JSON.stringify(merged));
-          } catch (e) {}
+          } catch {}
           return merged;
         });
       }
     } catch (err) {
       console.error('Error fetching live portfolio data', err);
+    } finally {
+      setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadLive();
 
-    // Re-sync across tabs when localStorage is updated
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'elieza_portfolio_projects' && e.newValue) {
         try { setProjectsState(JSON.parse(e.newValue)); } catch {}
@@ -333,10 +287,18 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       if (e.key === 'elieza_portfolio_experience' && e.newValue) {
         try { setExperiencesState(JSON.parse(e.newValue)); } catch {}
       }
+      if (e.key === 'elieza_portfolio_education' && e.newValue) {
+        try { setEducationsState(JSON.parse(e.newValue)); } catch {}
+      }
+      if (e.key === 'elieza_portfolio_certifications' && e.newValue) {
+        try { setCertificationsState(JSON.parse(e.newValue)); } catch {}
+      }
+      if (e.key === 'elieza_portfolio_services' && e.newValue) {
+        try { setServicesState(JSON.parse(e.newValue)); } catch {}
+      }
     };
     window.addEventListener('storage', handleStorageChange);
 
-    // Refresh live data whenever user switches back to this tab/window
     const handleFocus = () => {
       loadLive();
     };
@@ -346,14 +308,14 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('focus', handleFocus);
     };
-  }, []);
+  }, [loadLive]);
 
-  const updateSettingsState = (newSettings: Partial<typeof PORTFOLIO_SETTINGS>) => {
+  const updateSettingsState = (newSettings: Partial<PortfolioSettings>) => {
     setSettings((prev) => {
       const merged = { ...prev, ...newSettings };
       try {
         localStorage.setItem('elieza_portfolio_settings', JSON.stringify(merged));
-      } catch (e) {}
+      } catch {}
       return merged;
     });
   };
@@ -366,9 +328,10 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [bookmarkedProjects, setBookmarkedProjects] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('elieza_saved_projects');
-      return saved ? JSON.parse(saved) : ['proj_1', 'proj_2', 'proj_3'];
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
-      return ['proj_1', 'proj_2', 'proj_3'];
+      return [];
     }
   });
 
@@ -384,7 +347,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('elieza_saved_projects', JSON.stringify(bookmarkedProjects));
+    try {
+      localStorage.setItem('elieza_saved_projects', JSON.stringify(bookmarkedProjects));
+    } catch {}
   }, [bookmarkedProjects]);
 
   const showToast = (msg: string) => {
@@ -395,6 +360,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const toggleBookmark = (projectId: string) => {
+    if (!projectId) return;
     if (bookmarkedProjects.includes(projectId)) {
       setBookmarkedProjects((prev) => prev.filter((id) => id !== projectId));
       showToast('Project removed from saved dock');
@@ -413,12 +379,16 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const sendContactMessage = async (data: { name: string; email: string; subject: string; message: string }) => {
     try {
-      await sendApiMessage(data);
-      showToast('Message sent successfully! Elieza will get back to you shortly.');
-      return true;
-    } catch (err) {
-      showToast('Message received! Thank you for reaching out to Elieza.');
-      return true;
+      const res = await sendApiMessage(data);
+      if (res?.data?.success) {
+        showToast('Message sent successfully! Elieza will get back to you shortly.');
+        return true;
+      }
+      showToast(res?.data?.message || 'Unable to send message. Please try again.');
+      return false;
+    } catch {
+      showToast('Failed to send message. Please check your connection and try again.');
+      return false;
     }
   };
 
@@ -441,6 +411,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setCertifications,
         services,
         setServices,
+        isLoading,
         selectedCategory,
         setSelectedCategory,
         searchQuery,

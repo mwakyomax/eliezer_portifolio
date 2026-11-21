@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Search, Trash2, Send, Clock, Check, X, Filter } from 'lucide-react';
+import { Mail, Search, Trash2, Send, Clock, X } from 'lucide-react';
 import { Message } from '../../../types';
 
 interface MessagesTabProps {
@@ -7,6 +7,8 @@ interface MessagesTabProps {
   onToggleRead: (id: string, currentRead: boolean) => void;
   onDeleteMessage: (id: string) => void;
 }
+
+const isMsgRead = (m: Message) => Boolean(m.isRead ?? m.read);
 
 export const MessagesTab: React.FC<MessagesTabProps> = ({
   messages,
@@ -16,11 +18,12 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
   const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const unreadCount = messages.filter((m) => !m.read).length;
+  const unreadCount = messages.filter((m) => !isMsgRead(m)).length;
 
   const filteredMessages = messages.filter((m) => {
-    if (filter === 'unread' && m.read) return false;
-    if (filter === 'read' && !m.read) return false;
+    const read = isMsgRead(m);
+    if (filter === 'unread' && read) return false;
+    if (filter === 'read' && !read) return false;
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -72,6 +75,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-[#18181B]"
               >
@@ -83,6 +87,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
           {/* Status Tabs */}
           <div className="flex items-center space-x-1 p-1 rounded-2xl bg-[#F4F4F5] shrink-0">
             <button
+              type="button"
               onClick={() => setFilter('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 filter === 'all'
@@ -93,6 +98,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
               All ({messages.length})
             </button>
             <button
+              type="button"
               onClick={() => setFilter('unread')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center space-x-1 ${
                 filter === 'unread'
@@ -106,6 +112,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
               )}
             </button>
             <button
+              type="button"
               onClick={() => setFilter('read')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 filter === 'read'
@@ -129,6 +136,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
           </p>
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery('')}
               className="px-4 py-2 rounded-full bg-[#FAFAFA] border border-[#E4E4E7] text-xs font-bold text-[#52525B] hover:bg-slate-100"
             >
@@ -139,7 +147,8 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
       ) : (
         <div className="space-y-4">
           {filteredMessages.map((msg) => {
-            const id = msg._id || msg.id;
+            const id = msg._id || msg.id || '';
+            const read = isMsgRead(msg);
             const dateFormatted = new Date(msg.createdAt).toLocaleString(undefined, {
               dateStyle: 'medium',
               timeStyle: 'short'
@@ -149,15 +158,15 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
               <div
                 key={id}
                 className={`p-6 rounded-3xl border transition-all ${
-                  msg.read 
-                    ? 'bg-white border-[#EAE3E5] shadow-xs' 
+                  read
+                    ? 'bg-white border-[#EAE3E5] shadow-xs'
                     : 'bg-[#FAF3F5]/70 border-[#F4ECEE] shadow-sm ring-1 ring-[#761A30]/10'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2.5 flex-wrap gap-y-1">
-                      <div className={`w-3 h-3 rounded-full ${msg.read ? 'bg-slate-300' : 'bg-[#761A30] ring-4 ring-[#761A30]/20'}`} />
+                      <div className={`w-3 h-3 rounded-full ${read ? 'bg-slate-300' : 'bg-[#761A30] ring-4 ring-[#761A30]/20'}`} />
                       <h3 className="font-bold text-base text-[#18181B]">{msg.name}</h3>
                       <a
                         href={`mailto:${msg.email}`}
@@ -176,14 +185,15 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
                   {/* Actions */}
                   <div className="flex items-center space-x-2 self-end sm:self-start">
                     <button
-                      onClick={() => onToggleRead(id, !!msg.read)}
+                      type="button"
+                      onClick={() => onToggleRead(id, read)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        msg.read
+                        read
                           ? 'bg-[#F4F4F5] text-[#52525B] hover:bg-slate-200'
                           : 'bg-[#761A30] text-white hover:bg-[#5E1426]'
                       }`}
                     >
-                      {msg.read ? 'Mark Unread' : 'Mark as Read'}
+                      {read ? 'Mark Unread' : 'Mark as Read'}
                     </button>
                     <a
                       href={`mailto:${msg.email}?subject=Re: ${encodeURIComponent(msg.subject || 'Portfolio Inquiry')}`}
@@ -194,6 +204,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
                       <span>Reply</span>
                     </a>
                     <button
+                      type="button"
                       onClick={() => onDeleteMessage(id)}
                       className="p-1.5 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
                       title="Delete message"
