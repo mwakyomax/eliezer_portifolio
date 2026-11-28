@@ -1,5 +1,7 @@
 import fs from 'fs';
 import path from 'path';
+import mongoose from 'mongoose';
+import Media from '../models/Media.js';
 
 const UPLOADS_DIR = path.join(process.cwd(), 'public', 'uploads');
 
@@ -12,43 +14,113 @@ try {
   console.warn('[Storage] Could not create uploads directory:', e);
 }
 
-/**
- * Saves a base64 Data URI to a physical file in public/uploads/ and returns the web-accessible URL.
- * If dataUri is already a URL or relative path, it is returned untouched.
- */
-export function saveBase64Image(dataUri: string, prefix = 'upload'): string {
-  if (!dataUri || typeof dataUri !== 'string') return dataUri;
+function getMimeTypeFromExt(ext: string): string {
+  switch (ext) {
+    case 'png':
+      return 'image/png';
+    case 'webp':
+      return 'image/webp';
+    case 'gif':
+      return 'image/gif';
+    case 'svg':
+      return 'image/svg+xml';
+    case 'jpg':
+    case 'jpeg':
+    default:
+      return 'image/jpeg';
+  }
+}
 
-  // If already a standard file URL, keep it
+function prepareImageFile(dataUri: string, prefix = 'upload') {
+  const matches = dataUri.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+  if (!matches || matches.length < 3) {
+    return null;
+  }
+
+  let ext = matches[1].toLowerCase();
+  if (ext === 'jpeg') ext = 'jpg';
+  if (ext === 'svg+xml') ext = 'svg';
+
+  const base64Data = matches[2];
+  const buffer = Buffer.from(base64Data, 'base64');
+  const safePrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const filename = `${safePrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const mimeType = getMimeTypeFromExt(ext);
+
+  return { filename, mimeType, buffer };
+}
+
+function writeBufferToDisk(filename: string, buffer: Buffer) {
+  try {
+    if (!fs.existsSync(UPLOADS_DIR)) {
+      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    }
+    const filePath = path.join(UPLOADS_DIR, filename);
+    fs.writeFileSync(filePath, buffer);
+  } catch (err) {
+    console.warn('[Storage] Disk cache write warning:', err);
+  }
+}
+
+/**
+ * Saves a base64 Data URI to both disk cache (public/uploads/) and MongoDB Media collection.
+ * Awaits MongoDB persistence so /uploads/:filename is immediately resolvable across instances.
+ */
+export async function saveBase64ImageAsync(dataUri: string, prefix = 'upload'): Promise<string> {
+  if (!dataUri || typeof dataUri !== 'string') return dataUri;
   if (!dataUri.startsWith('data:image/')) {
     return dataUri;
   }
 
   try {
-    const matches = dataUri.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
-    if (!matches || matches.length < 3) {
-      return dataUri;
+    const parsed = prepareImageFile(dataUri, prefix);
+    if (!parsed) return dataUri;
+
+    const { filename, mimeType, buffer } = parsed;
+    writeBufferToDisk(filename, buffer);
+
+    if (mongoose.connection.readyState === 1) {
+      await Media.findOneAndUpdate(
+        { filename },
+        { filename, mimeType, data: buffer, size: buffer.length, createdAt: new Date() },
+        { upsert: true, new: true }
+      );
     }
 
-    let ext = matches[1].toLowerCase();
-    if (ext === 'jpeg') ext = 'jpg';
-    if (ext === 'svg+xml') ext = 'svg';
+    console.log(`[Storage] Saved uploaded image (${filename}, ${Math.round(buffer.length / 1024)} KB)`);
+    return `/uploads/${filename}`;
+  } catch (err) {
+    console.error('[Storage] Error saving base64 image:', err);
+    return dataUri;
+  }
+}
 
-    const base64Data = matches[2];
-    const buffer = Buffer.from(base64Data, 'base64');
-    
-    // Ensure directory exists at write time
-    if (!fs.existsSync(UPLOADS_DIR)) {
-      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+/**
+ * Synchronous helper for existing callers: writes to disk immediately and persists to MongoDB in background.
+ */
+export function saveBase64Image(dataUri: string, prefix = 'upload'): string {
+  if (!dataUri || typeof dataUri !== 'string') return dataUri;
+
+  if (!dataUri.startsWith('data:image/')) {
+    return dataUri;
+  }
+
+  try {
+    const parsed = prepareImageFile(dataUri, prefix);
+    if (!parsed) return dataUri;
+
+    const { filename, mimeType, buffer } = parsed;
+    writeBufferToDisk(filename, buffer);
+
+    if (mongoose.connection.readyState === 1) {
+      Media.findOneAndUpdate(
+        { filename },
+        { filename, mimeType, data: buffer, size: buffer.length, createdAt: new Date() },
+        { upsert: true }
+      ).catch((err) => console.warn('[Storage] Async MongoDB media sync warning:', err));
     }
 
-    const safePrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const filename = `${safePrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const filePath = path.join(UPLOADS_DIR, filename);
-
-    fs.writeFileSync(filePath, buffer);
     console.log(`[Storage] Saved uploaded image to disk: ${filename} (${Math.round(buffer.length / 1024)} KB)`);
-
     return `/uploads/${filename}`;
   } catch (err) {
     console.error('[Storage] Error saving base64 image to disk:', err);

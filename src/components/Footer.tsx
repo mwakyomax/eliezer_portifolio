@@ -14,6 +14,11 @@ import { usePortfolio } from '../context/PortfolioContext';
 
 export const Footer: React.FC = () => {
   const { settings, setIsContactOpen } = usePortfolio();
+  const [imgError, setImgError] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgError(false);
+  }, [settings?.profileImage]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -39,9 +44,19 @@ export const Footer: React.FC = () => {
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#761A30] flex items-center justify-center text-white font-serif font-black text-xl shadow-md border border-white/10">
-                {brandFirstName.charAt(0).toUpperCase()}
-              </div>
+              {settings?.profileImage && !imgError && !settings.profileImage.startsWith('/src/assets/images/') ? (
+                <img
+                  src={settings.profileImage}
+                  alt={brandName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                  className="w-10 h-10 rounded-2xl object-cover border border-white/20 shadow-md"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-2xl bg-[#761A30] flex items-center justify-center text-white font-serif font-black text-xl shadow-md border border-white/10">
+                  {brandFirstName.charAt(0).toUpperCase()}
+                </div>
+              )}
               <div className="flex items-baseline space-x-1">
                 <span className="font-serif font-black text-2xl tracking-tight text-white">
                   {brandFirstName}

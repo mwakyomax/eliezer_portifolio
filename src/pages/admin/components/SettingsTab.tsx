@@ -28,7 +28,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onRemovePhoto,
   onFileSelect,
   profileInputRef,
-  isProcessingImage: _isProcessingImage,
+  isProcessingImage,
   imageMeta,
   notify,
   onNavigateTab,
@@ -202,17 +202,18 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                       if (e.target.files && e.target.files[0]) {
                         onFileSelect(e.target.files[0]);
                       }
+                      e.target.value = '';
                     }}
                   />
                   <div className="w-12 h-12 rounded-2xl bg-[#FAF3F5] text-[#761A30] flex items-center justify-center mx-auto">
-                    <Upload className="w-6 h-6" />
+                    <Upload className={`w-6 h-6 ${isProcessingImage ? 'animate-bounce' : ''}`} />
                   </div>
                   <div>
                     <p className="font-bold text-sm text-[#18181B]">
-                      Click or drag a photo from your computer
+                      {isProcessingImage ? 'Uploading & saving to public site...' : 'Click or drag a photo from your computer'}
                     </p>
                     <p className="text-xs text-[#71717A] mt-1">
-                      Supports JPG, PNG, WEBP. Automatically auto-crops and optimizes.
+                      Supports JPG, PNG, WEBP. Automatically optimizes and publishes live to your public portfolio.
                     </p>
                   </div>
                 </div>

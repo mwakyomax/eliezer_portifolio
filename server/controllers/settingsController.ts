@@ -11,7 +11,7 @@ import Message from '../models/Message.js';
 import Article from '../models/Article.js';
 import Category from '../models/Category.js';
 import { memoryStore, saveStoreToDisk } from '../data/store.js';
-import { saveBase64Image } from '../utils/fileStorage.js';
+import { saveBase64ImageAsync } from '../utils/fileStorage.js';
 import { stripMetaFields, toPlainObject } from '../utils/dbSync.js';
 
 export const getSettings = async (req: Request, res: Response) => {
@@ -37,7 +37,7 @@ export const updateSettings = async (req: Request, res: Response) => {
     delete updateData.updatedAt;
 
     if (updateData.profileImage && typeof updateData.profileImage === 'string') {
-      updateData.profileImage = saveBase64Image(updateData.profileImage, 'profile');
+      updateData.profileImage = await saveBase64ImageAsync(updateData.profileImage, 'profile');
     }
 
     const currentSettings = memoryStore.settings || {};

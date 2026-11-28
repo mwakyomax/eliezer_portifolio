@@ -5,8 +5,10 @@ import cors from "cors";
 import helmet from "helmet";
 import compression from "compression";
 import dotenv from "dotenv";
+import mongoose from "mongoose";
 import { createServer as createViteServer } from "vite";
 import { connectDB } from "./server/config/db.js";
+import Media from "./server/models/Media.js";
 
 // Routes
 import authRoutes from "./server/routes/authRoutes.js";
@@ -117,7 +119,7 @@ async function startServer() {
     res.json({ status: 'ok', service: 'Elieza Mwakyoma Portfolio API', timestamp: new Date() });
   });
 
-  // Dedicated uploads directory for persistent static images
+  // Dedicated uploads directory for persistent static images + MongoDB Media fallback
   const uploadsPath = path.join(process.cwd(), 'public', 'uploads');
   if (!fs.existsSync(uploadsPath)) {
     try {
@@ -125,6 +127,33 @@ async function startServer() {
     } catch {}
   }
   app.use('/uploads', express.static(uploadsPath, { maxAge: '30d' }));
+  app.get('/uploads/:filename', async (req, res) => {
+    try {
+      const safeName = path.basename(req.params.filename || '');
+      if (!safeName) {
+        return res.status(404).json({ success: false, message: 'Media not found' });
+      }
+      const diskPath = path.join(uploadsPath, safeName);
+      if (fs.existsSync(diskPath)) {
+        return res.sendFile(diskPath);
+      }
+      if (mongoose.connection.readyState === 1) {
+        const media = await Media.findOne({ filename: safeName }).lean();
+        if (media && media.data) {
+          const buf = Buffer.isBuffer(media.data) ? media.data : Buffer.from((media.data as any).buffer || media.data);
+          try {
+            fs.writeFileSync(diskPath, buf);
+          } catch {}
+          res.set('Content-Type', media.mimeType || 'image/jpeg');
+          res.set('Cache-Control', 'public, max-age=2592000');
+          return res.send(buf);
+        }
+      }
+      return res.status(404).json({ success: false, message: 'Uploaded image not found' });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: 'Failed to load uploaded image' });
+    }
+  });
 
   // Static public assets (robots.txt, sitemap.xml, site.webmanifest, etc.)
   const publicPath = path.join(process.cwd(), 'public');

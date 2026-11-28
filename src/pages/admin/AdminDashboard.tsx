@@ -761,7 +761,7 @@ export const AdminDashboard: React.FC = () => {
       const result = await processGalleryImage(file, 1000, 0.85);
       
       const newSettings = {
-        ...settings,
+        ...(settings || {}),
         profileImage: result.dataUrl
       };
 
@@ -777,7 +777,8 @@ export const AdminDashboard: React.FC = () => {
       if (res.data?.success && res.data?.data) {
         setSettings(res.data.data);
         updateSettingsState(res.data.data);
-        notify('Profile photo saved to database!');
+        await reloadPortfolioData();
+        notify('Profile photo saved and published to public site!');
       } else {
         throw new Error(res.data?.message || 'Failed to persist profile photo');
       }
@@ -906,6 +907,7 @@ export const AdminDashboard: React.FC = () => {
       if (res.data?.success && res.data?.data) {
         setSettings(res.data.data);
         updateSettingsState(res.data.data);
+        await reloadPortfolioData();
         notify('Portfolio profile and settings saved to database!');
       } else {
         notify(res.data?.message || 'Failed to save settings', 'error');

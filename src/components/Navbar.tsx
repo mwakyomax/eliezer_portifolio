@@ -45,6 +45,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
   } = useLiquidNav();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [settings?.profileImage]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -161,10 +166,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             className="flex items-center space-x-3 group text-left cursor-pointer"
           >
             <div className="relative">
-              {settings?.profileImage && !settings.profileImage.startsWith('/src/assets/images/') ? (
+              {settings?.profileImage && !imgError && !settings.profileImage.startsWith('/src/assets/images/') ? (
                 <img
                   src={settings.profileImage}
                   alt={fullName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
                   className="w-10 h-10 rounded-2xl object-cover border border-[#761A30]/30 shadow-md group-hover:scale-105 transition-transform"
                 />
               ) : (
@@ -443,9 +450,19 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             onClick={() => scrollToSection('hero')}
             className="flex items-center space-x-2.5 text-left cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#761A30] to-[#4D0E1D] flex items-center justify-center text-white font-serif font-black text-sm shadow-sm">
-              {brandInitial}
-            </div>
+            {settings?.profileImage && !imgError && !settings.profileImage.startsWith('/src/assets/images/') ? (
+              <img
+                src={settings.profileImage}
+                alt={fullName}
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="w-8 h-8 rounded-xl object-cover border border-[#761A30]/30 shadow-sm"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#761A30] to-[#4D0E1D] flex items-center justify-center text-white font-serif font-black text-sm shadow-sm">
+                {brandInitial}
+              </div>
+            )}
             <span className="font-serif font-black text-lg tracking-tight">
               {brandFirstName}
             </span>

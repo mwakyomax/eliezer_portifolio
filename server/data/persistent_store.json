@@ -9,7 +9,7 @@
   "articles": [],
   "messages": [],
   "settings": {
-    "_id": "settings_1",
+    "_id": "6b0a805a4f13c49078f81d5e",
     "fullName": "Elieza Mwakyoma",
     "title": "Software Developer & Networker | B.Sc. in Computer Science",
     "tagline": "Building digital solutions and scalable software for everyone 🟡",
@@ -44,6 +44,7 @@
       "location": "Dar es Salaam, Tanzania",
       "phone": "+255 629 899 017"
     },
-    "updatedAt": "2026-11-23T03:17:14.498Z"
+    "updatedAt": "2026-11-28T07:46:20.055Z",
+    "__v": 0
   }
 }
