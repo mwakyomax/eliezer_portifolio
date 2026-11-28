@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { SEO } from '../components/SEO';
+import { Navbar } from '../components/Navbar';
 import { Hero } from '../components/Hero';
 import { PopularCategory } from '../components/PopularCategory';
 import { SpecialOffers } from '../components/SpecialOffers';
@@ -18,6 +19,7 @@ const SearchModal = React.lazy(() => import('../components/SearchModal').then(m 
 const BlogModal = React.lazy(() => import('../components/BlogModal').then(m => ({ default: m.BlogModal })));
 const SpecialOffersModal = React.lazy(() => import('../components/SpecialOffersModal').then(m => ({ default: m.SpecialOffersModal })));
 const ContactModal = React.lazy(() => import('../components/ContactModal').then(m => ({ default: m.ContactModal })));
+const LiquidNavCustomizer = React.lazy(() => import('../components/LiquidNavCustomizer').then(m => ({ default: m.LiquidNavCustomizer })));
 
 export const Home: React.FC = () => {
   const { settings, reloadPortfolioData, isContactOpen, setIsContactOpen } = usePortfolio();
@@ -35,8 +37,10 @@ export const Home: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FDFBFB] text-[#1E1E24] flex flex-col selection:bg-[#761A30] selection:text-white">
       <SEO title={seoTitle} description={seoDescription} canonicalPath="/" />
+      {/* Top Bar + Collapsible Left Sidebar Navigation & Selector Menu */}
+      <Navbar onOpenContact={() => setIsContactOpen(true)} />
 
-      {/* Main Content Pane */}
+      {/* Main Right Content Pane */}
       <div className="flex-1 flex flex-col min-w-0">
         <main className="flex-1">
           {/* 1. Hero Section with Professional Developer Focus */}
@@ -69,6 +73,7 @@ export const Home: React.FC = () => {
         <SearchModal />
         <BlogModal />
         <SpecialOffersModal />
+        <LiquidNavCustomizer />
         <ContactModal isOpen={isContactOpen} onClose={() => setIsContactOpen(false)} />
       </React.Suspense>
       <Toast />

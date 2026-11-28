@@ -9,6 +9,17 @@
   "articles": [],
   "messages": [],
   "settings": {
+    "_id": "6b0a86f44395218956cc3969",
+    "fullName": "Elieza Mwakyoma",
+    "title": "Software Developer & Networker | B.Sc. in Computer Science",
+    "tagline": "Building digital solutions and scalable software for everyone 🟡",
+    "bio": "I hold a Bachelor of Science in Computer Science and work as a software developer and network specialist based in Dar es Salaam, Tanzania. I specialize in building responsive full-stack web applications, native Android tools, network infrastructure configurations, and resilient software systems that solve real-world problems.",
+    "aboutMe": "I hold a Bachelor of Science in Computer Science and work as a software developer and network specialist based in Dar es Salaam, Tanzania. I specialize in building responsive full-stack web applications, native Android tools, network infrastructure configurations, and resilient software systems that solve real-world problems.",
+    "profileImage": "/api/media/profile_1795853370343_xg812l.jpg",
+    "cvUrl": "/cv/Elieza_Mwakyoma_CV.pdf",
+    "location": "Dar es Salaam, Tanzania",
+    "email": "eliezaeliezer1318@gmail.com",
+    "phone": "+255 629 899 017",
     "stats": {
       "projectsCompleted": 0,
       "technologiesMastered": 0,
@@ -33,18 +44,7 @@
       "location": "Dar es Salaam, Tanzania",
       "phone": "+255 629 899 017"
     },
-    "_id": "6b0a86f44395218956cc3969",
-    "fullName": "Elieza Mwakyoma",
-    "title": "Software Developer & Networker | B.Sc. in Computer Science",
-    "tagline": "Building digital solutions and scalable software for everyone 🟡",
-    "bio": "I hold a Bachelor of Science in Computer Science and work as a software developer and network specialist based in Dar es Salaam, Tanzania. I specialize in building responsive full-stack web applications, native Android tools, network infrastructure configurations, and resilient software systems that solve real-world problems.",
-    "aboutMe": "I hold a Bachelor of Science in Computer Science and work as a software developer and network specialist based in Dar es Salaam, Tanzania. I specialize in building responsive full-stack web applications, native Android tools, network infrastructure configurations, and resilient software systems that solve real-world problems.",
-    "profileImage": "/uploads/profile_1795852168329_kp7otz.jpg",
-    "cvUrl": "/cv/Elieza_Mwakyoma_CV.pdf",
-    "location": "Dar es Salaam, Tanzania",
-    "email": "eliezaeliezer1318@gmail.com",
-    "phone": "+255 629 899 017",
-    "updatedAt": "2026-11-28T08:02:10.415Z",
+    "updatedAt": "2026-11-28T08:09:40.384Z",
     "__v": 0
   }
 }
