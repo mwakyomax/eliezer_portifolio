@@ -2,18 +2,21 @@ import React from 'react';
 import { X, Calendar, Clock, User, Share2, BookOpen } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { motion } from 'motion/react';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 export const BlogModal: React.FC = () => {
   const { activeArticle, setActiveArticle, showToast } = usePortfolio();
 
   if (!activeArticle) return null;
 
+  const articleImg = resolveMediaUrl(activeArticle.image);
+
   const handleShare = async () => {
     try {
       await navigator.clipboard?.writeText(window.location.href);
       showToast('Article link copied to clipboard!');
     } catch {
-      showToast('Could not copy link automatically.', 'error');
+      showToast('Could not copy link automatically.');
     }
   };
 
@@ -34,10 +37,11 @@ export const BlogModal: React.FC = () => {
         >
           {/* Header Image */}
           <div className="relative aspect-[16/9] w-full bg-gradient-to-br from-[#450B19] via-[#761A30] to-zinc-900 flex items-center justify-center">
-            {activeArticle.image ? (
+            {articleImg ? (
               <img
-                src={activeArticle.image}
+                src={articleImg}
                 alt={activeArticle.title}
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
             ) : (

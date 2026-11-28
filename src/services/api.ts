@@ -52,6 +52,22 @@ api.interceptors.response.use(
   }
 );
 
+// Consolidated Landing Page Bootstrap (single HTTP round-trip)
+export interface PortfolioBootstrapData {
+  settings: PortfolioSettings;
+  projects: Project[];
+  skills: Skill[];
+  experience: Experience[];
+  education: Education[];
+  certifications: Certification[];
+  services: Service[];
+  articles: BlogArticle[];
+  categories: PortfolioCategory[];
+}
+
+export const fetchPortfolioBootstrap = () =>
+  api.get<{ success: boolean; data: PortfolioBootstrapData }>('/portfolio');
+
 // Auth
 export const loginAdmin = (data: { email: string; password: string }) => api.post('/auth/login', data);
 export const verifyAdminToken = () => api.get('/auth/me');

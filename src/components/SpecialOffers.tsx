@@ -1,11 +1,18 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight, Layers, CheckCircle2 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 export const SpecialOffers: React.FC = () => {
   const { projects, isLoading, setIsSpecialHighlightOpen, setActiveProject } = usePortfolio();
+  const [imgError, setImgError] = useState(false);
 
   const featuredProj = projects.find((p) => p.featured) || projects[0];
+  const resolvedProjImage = resolveMediaUrl(featuredProj?.image);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [resolvedProjImage]);
 
   if (!featuredProj) {
     if (isLoading) {
@@ -20,7 +27,7 @@ export const SpecialOffers: React.FC = () => {
     return null;
   }
 
-  const displayImage = featuredProj.image || '';
+  const displayImage = imgError ? '' : resolvedProjImage;
   const displayTitle = featuredProj.title;
   const displayCategory = featuredProj.category;
   const techs = featuredProj.technologies || [];
@@ -105,6 +112,8 @@ export const SpecialOffers: React.FC = () => {
                     alt={displayTitle}
                     loading="lazy"
                     decoding="async"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 ) : (

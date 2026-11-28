@@ -50,6 +50,10 @@ export const Footer: React.FC = () => {
                 <img
                   src={profileImgUrl}
                   alt={brandName}
+                  width={40}
+                  height={40}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
                   className="w-10 h-10 rounded-2xl object-cover border border-white/20 shadow-md"

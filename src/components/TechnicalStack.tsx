@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Code2,
   Layout,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { Skill } from '../types';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 export const TechnicalStack: React.FC = () => {
   const { skills, experiences, educations, certifications } = usePortfolio();
@@ -38,21 +39,23 @@ export const TechnicalStack: React.FC = () => {
     return false;
   };
 
-  const otherSkills = skills.filter(
-    (skill) => !skillCategories.some((cat) => matchesSkillCategory(skill, cat.id))
-  );
+  const visibleSkillGroups = useMemo(() => {
+    const otherSkills = skills.filter(
+      (skill) => !skillCategories.some((cat) => matchesSkillCategory(skill, cat.id))
+    );
 
-  const visibleSkillGroups = [
-    ...skillCategories
-      .map((cat) => ({
-        ...cat,
-        items: skills.filter((s) => matchesSkillCategory(s, cat.id))
-      }))
-      .filter((group) => group.items.length > 0),
-    ...(otherSkills.length > 0
-      ? [{ id: 'Other Areas', label: 'Other Areas', icon: Layers, items: otherSkills }]
-      : [])
-  ];
+    return [
+      ...skillCategories
+        .map((cat) => ({
+          ...cat,
+          items: skills.filter((s) => matchesSkillCategory(s, cat.id))
+        }))
+        .filter((group) => group.items.length > 0),
+      ...(otherSkills.length > 0
+        ? [{ id: 'Other Areas', label: 'Other Areas', icon: Layers, items: otherSkills }]
+        : [])
+    ];
+  }, [skills]);
 
   return (
     <section id="technical-skills" className="py-12 sm:py-16 bg-[#FAF8F8]/60 border-y border-[#F1EBEB]">
@@ -160,7 +163,7 @@ export const TechnicalStack: React.FC = () => {
                             <div key={sk._id || sk.name} className="space-y-1">
                               <div className="flex justify-between text-xs font-bold">
                                 <span className="text-[#18181B]">{sk.name}</span>
-                                <span className="text-[#761A30]">{prof}%</span>
+                                <span className="text-[#761A30] tabular-nums">{prof}%</span>
                               </div>
                               <div className="w-full bg-[#F4F4F5] h-1.5 rounded-full overflow-hidden">
                                 <div
@@ -306,11 +309,21 @@ export const TechnicalStack: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    {cert.image && (
-                      <div className="aspect-[16/9] rounded-2xl overflow-hidden bg-[#FAF8F8] border border-[#F1EBEB]">
-                        <img src={cert.image} alt={cert.name} className="w-full h-full object-cover" loading="lazy" />
-                      </div>
-                    )}
+                    {(() => {
+                      const certImg = resolveMediaUrl(cert.image);
+                      return certImg ? (
+                        <div className="aspect-[16/9] rounded-2xl overflow-hidden bg-[#FAF8F8] border border-[#F1EBEB]">
+                          <img
+                            src={certImg}
+                            alt={cert.name}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                          />
+                        </div>
+                      ) : null;
+                    })()}
                     <div>
                       <h4 className="text-sm font-black text-[#18181B] leading-snug">{cert.name}</h4>
                       <p className="text-xs text-[#71717A] mt-1">{cert.issuer} • Issued {cert.issueDate}</p>

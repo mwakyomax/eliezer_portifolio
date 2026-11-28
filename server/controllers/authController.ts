@@ -74,13 +74,14 @@ export const loginAdmin = async (req: Request, res: Response) => {
     // 1. Check MongoDB if connected
     if (mongoose.connection.readyState === 1) {
       try {
-        adminUser = await Admin.findOne({ 
-          email: { $regex: new RegExp(`^${email}$`, 'i') } 
-        });
+        const escapedEmail = email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        adminUser = await Admin.findOne({
+          email: { $regex: new RegExp(`^${escapedEmail}$`, 'i') }
+        }).lean();
 
         // If not found by exact email but is a known admin username/alias, fetch any existing admin
         if (!adminUser && isKnownAdminIdentifier) {
-          adminUser = await Admin.findOne();
+          adminUser = await Admin.findOne().lean();
         }
 
         if (adminUser) {

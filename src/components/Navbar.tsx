@@ -66,12 +66,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
         <button
           type="button"
           onClick={() => scrollToSection('hero')}
-          className="flex items-center space-x-2.5 text-left cursor-pointer"
+          className="flex items-center space-x-2.5 text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30]"
         >
           {profileImgUrl && !imgError ? (
             <img
               src={profileImgUrl}
               alt={fullName}
+              width={32}
+              height={32}
+              loading="eager"
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
               className="w-8 h-8 rounded-xl object-cover border border-[#761A30]/30 shadow-sm"
@@ -91,19 +95,20 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
         <button
           type="button"
           onClick={() => setIsSearchOpen(true)}
-          className="p-2 rounded-full hover:bg-black/5 transition-colors cursor-pointer"
+          aria-label="Search projects and skills"
+          className="p-2 rounded-full hover:bg-black/5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30]"
           title="Search projects & skills"
         >
-          <Search className="w-4 h-4" />
+          <Search className="w-4 h-4" aria-hidden="true" />
         </button>
 
         <button
           type="button"
           onClick={handleOpenContactModal}
-          className="ml-1 inline-flex items-center space-x-1 px-3.5 py-1.5 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white text-[11px] font-bold uppercase tracking-wide shadow-xs cursor-pointer"
+          className="ml-1 inline-flex items-center space-x-1 px-3.5 py-1.5 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white text-[11px] font-bold uppercase tracking-wide shadow-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30]"
         >
           <span>Contact</span>
-          <Send className="w-3 h-3" />
+          <Send className="w-3 h-3" aria-hidden="true" />
         </button>
       </div>
     </header>

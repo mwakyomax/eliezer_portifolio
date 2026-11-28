@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { motion } from 'motion/react';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 export const ProductQuickViewModal: React.FC = () => {
   const {
@@ -22,6 +23,7 @@ export const ProductQuickViewModal: React.FC = () => {
 
   const bookmarked = isBookmarked(activeProject.id || activeProject._id || '');
   const techs = activeProject.technologies || [];
+  const projectImg = resolveMediaUrl(activeProject.image);
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -40,10 +42,11 @@ export const ProductQuickViewModal: React.FC = () => {
         >
           {/* Header Bar */}
           <div className="relative aspect-[16/9] w-full bg-gradient-to-br from-[#450B19] via-[#761A30] to-zinc-900 overflow-hidden">
-            {activeProject.image ? (
+            {projectImg ? (
               <img
-                src={activeProject.image}
+                src={projectImg}
                 alt={activeProject.title}
+                referrerPolicy="no-referrer"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).style.display = 'none';
                 }}

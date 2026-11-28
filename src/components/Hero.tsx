@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { motion } from 'motion/react';
 import { resolveMediaUrl } from '../utils/imageUtils';
 
 export const Hero: React.FC = () => {
@@ -27,12 +26,16 @@ export const Hero: React.FC = () => {
   };
 
   const fullName = settings?.fullName || 'Elieza Mwakyoma';
-  const initials = fullName
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p.charAt(0).toUpperCase())
-    .join('') || 'EM';
+  const initials = useMemo(
+    () =>
+      fullName
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((p) => p.charAt(0).toUpperCase())
+        .join('') || 'EM',
+    [fullName]
+  );
 
   const shippedCount = settings?.stats?.projectsCompleted
     ? `${settings.stats.projectsCompleted}+`
@@ -48,8 +51,11 @@ export const Hero: React.FC = () => {
 
   return (
     <section id="hero" className="relative overflow-hidden pt-8 pb-16 lg:pt-16 lg:pb-24">
-      {/* Subtle background decorative shapes */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-[#FAF3F5] via-[#FFF8F9] to-transparent rounded-full -z-10 blur-3xl opacity-60" />
+      {/* Subtle background decorative accent */}
+      <div
+        aria-hidden="true"
+        className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-[#FAF3F5] via-[#FFF8F9] to-transparent rounded-full -z-10 blur-3xl opacity-60 pointer-events-none"
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -59,7 +65,7 @@ export const Hero: React.FC = () => {
 
             {/* Sub-eyebrow */}
             <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#FAF3F5] border border-[#F4ECEE] text-[#761A30] text-xs font-bold tracking-wide">
-              <span className="w-2 h-2 rounded-full bg-[#761A30] animate-ping" />
+              <span className="w-2 h-2 rounded-full bg-[#761A30]" aria-hidden="true" />
               <span>{settings?.title || 'Software Developer & Network Specialist'}</span>
             </div>
 
@@ -84,18 +90,18 @@ export const Hero: React.FC = () => {
               <button
                 type="button"
                 onClick={scrollToProjects}
-                className="inline-flex items-center space-x-2 px-8 py-4 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white font-bold text-sm tracking-wider uppercase transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+                className="inline-flex items-center space-x-2 px-8 py-4 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white font-bold text-sm tracking-wider uppercase transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30]"
               >
                 <span>Explore Projects</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setIsSpecialHighlightOpen(true)}
-                className="inline-flex items-center space-x-2 px-7 py-4 rounded-full bg-white hover:bg-[#FAF8F8] text-[#18181B] font-bold text-sm border border-[#E4E4E7] transition-all shadow-xs hover:border-[#761A30] hover:text-[#761A30] cursor-pointer"
+                className="inline-flex items-center space-x-2 px-7 py-4 rounded-full bg-white hover:bg-[#FAF8F8] text-[#18181B] font-bold text-sm border border-[#E4E4E7] transition-all shadow-xs hover:border-[#761A30] hover:text-[#761A30] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30]"
               >
-                <Sparkles className="w-4 h-4 text-[#761A30]" />
+                <Sparkles className="w-4 h-4 text-[#761A30]" aria-hidden="true" />
                 <span>Featured Milestone</span>
               </button>
             </div>
@@ -103,7 +109,7 @@ export const Hero: React.FC = () => {
             {/* Credibility & Production Highlights */}
             <div className="pt-6 border-t border-[#F1EBEB] grid grid-cols-2 sm:grid-cols-3 gap-4">
               <div className="space-y-0.5">
-                <span className="text-xl sm:text-2xl font-black text-[#18181B] font-mono">
+                <span className="text-xl sm:text-2xl font-black text-[#18181B] font-mono tabular-nums">
                   {shippedCount}
                 </span>
                 <p className="text-xs font-semibold text-[#71717A]">
@@ -112,7 +118,7 @@ export const Hero: React.FC = () => {
               </div>
 
               <div className="space-y-0.5">
-                <span className="text-xl sm:text-2xl font-black text-[#761A30] font-mono">
+                <span className="text-xl sm:text-2xl font-black text-[#761A30] font-mono tabular-nums">
                   {expValue}
                 </span>
                 <p className="text-xs font-semibold text-[#71717A]">
@@ -132,21 +138,18 @@ export const Hero: React.FC = () => {
 
           </div>
 
-          {/* Right Column: Arched Visual */}
+          {/* Right Column: Arched LCP Visual */}
           <div className="lg:col-span-5 relative flex justify-center">
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6 }}
-              className="relative w-full max-w-[380px] sm:max-w-[420px] aspect-[4/5] rounded-t-[140px] sm:rounded-t-[180px] rounded-b-[44px] bg-gradient-to-b from-[#761A30] via-[#651528] to-[#450B19] shadow-2xl p-3 flex flex-col justify-end overflow-hidden group"
-            >
+            <div className="animate-hero-reveal relative w-full max-w-[380px] sm:max-w-[420px] aspect-[4/5] rounded-t-[140px] sm:rounded-t-[180px] rounded-b-[44px] bg-gradient-to-b from-[#761A30] via-[#651528] to-[#450B19] shadow-2xl p-3 flex flex-col justify-end overflow-hidden group">
               <div className="absolute inset-0 rounded-t-[140px] sm:rounded-t-[180px] rounded-b-[44px] border-4 border-white/15 pointer-events-none" />
 
               {displayImage ? (
                 <img
                   src={displayImage}
                   alt={fullName}
+                  width={420}
+                  height={525}
+                  loading="eager"
                   referrerPolicy="no-referrer"
                   fetchPriority="high"
                   decoding="async"
@@ -175,8 +178,7 @@ export const Hero: React.FC = () => {
                   </div>
                 </div>
               )}
-            </motion.div>
-
+            </div>
           </div>
 
         </div>

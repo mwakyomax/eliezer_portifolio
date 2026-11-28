@@ -26,6 +26,7 @@ import systemRoutes from "./server/routes/systemRoutes.js";
 import fs from "fs";
 import { errorHandler } from "./server/middleware/errorMiddleware.js";
 import uploadRoutes from "./server/routes/uploadRoutes.js";
+import { getPortfolioBootstrap } from "./server/controllers/portfolioController.js";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env"), override: true });
 
@@ -84,7 +85,7 @@ async function startServer() {
         '/api/categories',
       ];
       const isPublicCacheable = publicCachePaths.some((p) => req.path.startsWith(p));
-      if (req.path.startsWith('/api/settings') || req.path.startsWith('/api/system/health') || req.path.startsWith('/api/messages') || req.path.startsWith('/api/auth')) {
+      if (req.path.startsWith('/api/settings') || req.path.startsWith('/api/portfolio') || req.path.startsWith('/api/system/health') || req.path.startsWith('/api/messages') || req.path.startsWith('/api/auth')) {
         res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
       } else if (isPublicCacheable) {
         res.set('Cache-Control', 'no-cache');
@@ -113,6 +114,7 @@ async function startServer() {
   app.use('/api/categories', categoryRoutes);
   app.use('/api/system', systemRoutes);
   app.use('/api/upload', uploadRoutes);
+  app.get('/api/portfolio', getPortfolioBootstrap);
 
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', service: 'Elieza Mwakyoma Portfolio API', timestamp: new Date() });

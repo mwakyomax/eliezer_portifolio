@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Bookmark,
   Eye,
@@ -9,6 +9,7 @@ import {
   Search
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 export const FeaturedItems: React.FC = () => {
   const {
@@ -42,30 +43,37 @@ export const FeaturedItems: React.FC = () => {
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   // Filter projects by active category and search query
-  const filteredProjects = projects.filter((p) => {
-    const matchesCategory =
-      selectedCategory === 'All' ||
-      (() => {
-        const cat = (p.category || '').toLowerCase();
-        const sel = selectedCategory.toLowerCase();
-        if (cat === sel || cat.includes(sel) || sel.includes(cat)) return true;
-        if (sel === 'backend architecture' && (cat.includes('backend') || cat.includes('database') || cat.includes('server'))) return true;
-        if (sel === 'algorithms & architecture' && (cat.includes('algorithm') || cat.includes('architecture'))) return true;
-        if (sel === 'mobile engineering' && (cat.includes('mobile') || cat.includes('android'))) return true;
-        return false;
-      })();
+  const filteredProjects = useMemo(
+    () =>
+      projects.filter((p) => {
+        const matchesCategory =
+          selectedCategory === 'All' ||
+          (() => {
+            const cat = (p.category || '').toLowerCase();
+            const sel = selectedCategory.toLowerCase();
+            if (cat === sel || cat.includes(sel) || sel.includes(cat)) return true;
+            if (sel === 'backend architecture' && (cat.includes('backend') || cat.includes('database') || cat.includes('server'))) return true;
+            if (sel === 'algorithms & architecture' && (cat.includes('algorithm') || cat.includes('architecture'))) return true;
+            if (sel === 'mobile engineering' && (cat.includes('mobile') || cat.includes('android'))) return true;
+            return false;
+          })();
 
-    const matchesSearch =
-      !normalizedQuery ||
-      (p.title || '').toLowerCase().includes(normalizedQuery) ||
-      (p.description || '').toLowerCase().includes(normalizedQuery) ||
-      (p.category || '').toLowerCase().includes(normalizedQuery) ||
-      (p.technologies || []).some((t) => t.toLowerCase().includes(normalizedQuery));
+        const matchesSearch =
+          !normalizedQuery ||
+          (p.title || '').toLowerCase().includes(normalizedQuery) ||
+          (p.description || '').toLowerCase().includes(normalizedQuery) ||
+          (p.category || '').toLowerCase().includes(normalizedQuery) ||
+          (p.technologies || []).some((t) => t.toLowerCase().includes(normalizedQuery));
 
-    return matchesCategory && matchesSearch;
-  });
+        return matchesCategory && matchesSearch;
+      }),
+    [projects, selectedCategory, normalizedQuery]
+  );
 
-  const displayedProjects = filteredProjects.slice(0, visibleCount);
+  const displayedProjects = useMemo(
+    () => filteredProjects.slice(0, visibleCount),
+    [filteredProjects, visibleCount]
+  );
   const hasActiveFilters = selectedCategory !== 'All' || normalizedQuery.length > 0;
 
   return (
@@ -92,11 +100,12 @@ export const FeaturedItems: React.FC = () => {
                 <button
                   key={cat}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setSelectedCategory(cat);
                     setVisibleCount(8);
                   }}
-                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                  className={`px-4 py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     active
                       ? 'bg-[#761A30] text-white shadow-md'
                       : 'bg-white text-[#52525B] hover:bg-[#FAF3F5] hover:text-[#761A30] border border-[#E4E4E7]'
@@ -171,21 +180,31 @@ export const FeaturedItems: React.FC = () => {
               const projId = project.id || project._id || '';
               const bookmarked = isBookmarked(projId);
               const techs = project.technologies || [];
+              const projImg = resolveMediaUrl(project.image);
 
               return (
                 <div
                   key={projId || project.title}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setActiveProject(project)}
-                  className="group relative bg-[#FAF8F8] rounded-3xl p-4 border border-[#F1EBEB] hover:border-[#761A30]/50 hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveProject(project);
+                    }
+                  }}
+                  className="group relative bg-[#FAF8F8] rounded-3xl p-4 border border-[#F1EBEB] hover:border-[#761A30]/50 hover:shadow-xl transition-all duration-300 flex flex-col justify-between cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30]"
                 >
                   {/* Image Container with Top Badges */}
                   <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#FAF3F5] mb-4">
-                    {project.image ? (
+                    {projImg ? (
                       <img
-                        src={project.image}
+                        src={projImg}
                         alt={project.title}
                         loading="lazy"
                         decoding="async"
+                        referrerPolicy="no-referrer"
                         onError={(e) => {
                           (e.currentTarget as HTMLImageElement).style.display = 'none';
                           const fallback = e.currentTarget.nextElementSibling as HTMLElement;
@@ -195,7 +214,7 @@ export const FeaturedItems: React.FC = () => {
                       />
                     ) : null}
                     <div
-                      style={{ display: project.image ? 'none' : 'flex' }}
+                      style={{ display: projImg ? 'none' : 'flex' }}
                       className="w-full h-full bg-gradient-to-br from-[#FAF3F5] via-white to-[#F4ECEE] flex-col items-center justify-center p-4 text-center space-y-1"
                     >
                       <div className="w-10 h-10 rounded-xl bg-[#FAF3F5] text-[#761A30] flex items-center justify-center font-bold shadow-2xs">

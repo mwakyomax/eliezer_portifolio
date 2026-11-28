@@ -79,8 +79,17 @@ export const PopularCategory: React.FC = () => {
               return (
                 <div
                   key={cat.id || cat._id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
                   onClick={() => handleCategoryClick(cat.slug)}
-                  className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-between text-center cursor-pointer transition-all duration-300 border ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleCategoryClick(cat.slug);
+                    }
+                  }}
+                  className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-between text-center cursor-pointer transition-all duration-300 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30] ${
                     isSelected
                       ? 'bg-[#FAF3F5] border-[#761A30] shadow-lg ring-2 ring-[#761A30]/20 -translate-y-1'
                       : 'bg-white hover:bg-[#FAF8F8] border-[#F1EBEB] hover:border-[#761A30]/40 hover:shadow-md hover:-translate-y-1'

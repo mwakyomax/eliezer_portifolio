@@ -1,6 +1,7 @@
 import React from 'react';
 import { Calendar, Clock, ArrowRight, BookOpen } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 export const BlogSection: React.FC = () => {
   const { articles, setActiveArticle, isLoading } = usePortfolio();
@@ -41,25 +42,45 @@ export const BlogSection: React.FC = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {articles.map((art) => (
+            {articles.map((art) => {
+              const artImg = resolveMediaUrl(art.image);
+              return (
               <article
                 key={art.id || art._id}
+                role="button"
+                tabIndex={0}
                 onClick={() => setActiveArticle(art)}
-                className="group bg-white rounded-3xl overflow-hidden border border-[#F1EBEB] shadow-xs hover:shadow-xl hover:border-[#761A30]/40 transition-all duration-300 flex flex-col justify-between cursor-pointer text-left"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActiveArticle(art);
+                  }
+                }}
+                className="group bg-white rounded-3xl overflow-hidden border border-[#F1EBEB] shadow-xs hover:shadow-xl hover:border-[#761A30]/40 transition-all duration-300 flex flex-col justify-between cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30]"
               >
                 {/* Image Preview */}
                 <div className="relative aspect-[16/10] overflow-hidden bg-[#FAF3F5] flex items-center justify-center">
-                  {art.image ? (
+                  {artImg ? (
                     <img
-                      src={art.image}
+                      src={artImg}
                       alt={art.title}
                       loading="lazy"
                       decoding="async"
+                      referrerPolicy="no-referrer"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).style.display = 'none';
+                        const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+                        if (fallback) fallback.style.display = 'flex';
+                      }}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                  ) : (
+                  ) : null}
+                  <div
+                    style={{ display: artImg ? 'none' : 'flex' }}
+                    className="w-full h-full items-center justify-center"
+                  >
                     <BookOpen className="w-10 h-10 text-[#761A30]" />
-                  )}
+                  </div>
                   <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-[#761A30] text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-xs">
                     {art.category}
                   </div>
@@ -99,7 +120,8 @@ export const BlogSection: React.FC = () => {
                   </div>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
 
