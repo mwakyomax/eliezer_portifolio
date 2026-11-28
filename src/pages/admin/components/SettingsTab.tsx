@@ -458,7 +458,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               Liquid Navigation Physics & Themes
             </h3>
             <p className="text-xs text-[#71717A] mt-0.5">
-              Configure dynamic fluid morphing, spring dampening, and specular refraction for the public navbar.
+              Configure dynamic fluid morphing, spring dampening, and specular refraction for the public menu. Click &ldquo;Save Settings&rdquo; to persist to the database.
             </p>
           </div>
 
@@ -478,7 +478,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                     key={theme.id}
                     type="button"
                     onClick={() => {
+                      const nextLiquid = { ...liquidConfig, theme: theme.id as any };
                       updateLiquidConfig({ theme: theme.id as any });
+                      onUpdateSettings({ ...settings, liquidNavConfig: nextLiquid });
                       notify(`Theme updated to ${theme.label}`);
                     }}
                     className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
@@ -501,7 +503,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               <select
                 value={liquidConfig.mode}
                 onChange={(e) => {
-                  updateLiquidConfig({ mode: e.target.value as any });
+                  const val = e.target.value as any;
+                  const nextLiquid = { ...liquidConfig, mode: val };
+                  updateLiquidConfig({ mode: val });
+                  onUpdateSettings({ ...settings, liquidNavConfig: nextLiquid });
                   notify('Nav geometry layout updated');
                 }}
                 className="w-full p-3 rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] text-xs font-bold text-[#18181B] focus:outline-none focus:border-[#761A30]"
@@ -517,7 +522,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               <select
                 value={liquidConfig.physics}
                 onChange={(e) => {
-                  updateLiquidConfig({ physics: e.target.value as any });
+                  const val = e.target.value as any;
+                  const nextLiquid = { ...liquidConfig, physics: val };
+                  updateLiquidConfig({ physics: val });
+                  onUpdateSettings({ ...settings, liquidNavConfig: nextLiquid });
                   notify('Liquid spring physics updated');
                 }}
                 className="w-full p-3 rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] text-xs font-bold text-[#18181B] focus:outline-none focus:border-[#761A30]"
@@ -535,7 +543,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               <input
                 type="checkbox"
                 checked={liquidConfig.showMobileLiquidDock}
-                onChange={(e) => updateLiquidConfig({ showMobileLiquidDock: e.target.checked })}
+                onChange={(e) => {
+                  const nextLiquid = { ...liquidConfig, showMobileLiquidDock: e.target.checked };
+                  updateLiquidConfig({ showMobileLiquidDock: e.target.checked });
+                  onUpdateSettings({ ...settings, liquidNavConfig: nextLiquid });
+                }}
                 className="w-4 h-4 accent-[#761A30] cursor-pointer"
               />
               <span className="text-xs font-bold text-[#18181B]">Mobile Floating Dock</span>
@@ -545,7 +557,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               <input
                 type="checkbox"
                 checked={liquidConfig.showGlow}
-                onChange={(e) => updateLiquidConfig({ showGlow: e.target.checked })}
+                onChange={(e) => {
+                  const nextLiquid = { ...liquidConfig, showGlow: e.target.checked };
+                  updateLiquidConfig({ showGlow: e.target.checked });
+                  onUpdateSettings({ ...settings, liquidNavConfig: nextLiquid });
+                }}
                 className="w-4 h-4 accent-[#761A30] cursor-pointer"
               />
               <span className="text-xs font-bold text-[#18181B]">Specular Ambient Glow</span>
@@ -555,7 +571,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               <input
                 type="checkbox"
                 checked={liquidConfig.compactOnScroll}
-                onChange={(e) => updateLiquidConfig({ compactOnScroll: e.target.checked })}
+                onChange={(e) => {
+                  const nextLiquid = { ...liquidConfig, compactOnScroll: e.target.checked };
+                  updateLiquidConfig({ compactOnScroll: e.target.checked });
+                  onUpdateSettings({ ...settings, liquidNavConfig: nextLiquid });
+                }}
                 className="w-4 h-4 accent-[#761A30] cursor-pointer"
               />
               <span className="text-xs font-bold text-[#18181B]">Compact On Scroll</span>

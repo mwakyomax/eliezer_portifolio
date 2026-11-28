@@ -16,7 +16,7 @@ const ArticleSchema: Schema = new Schema({
   title: { type: String, required: true },
   date: { type: String, required: true },
   author: { type: String, default: 'Elieza Mwakyoma' },
-  image: { type: String, required: true },
+  image: { type: String, default: '' },
   excerpt: { type: String, required: true },
   readTime: { type: String, default: '5 min read' },
   content: { type: String, required: true },

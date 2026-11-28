@@ -241,26 +241,28 @@ export const AdminDashboard: React.FC = () => {
     try {
       if (isNew) {
         const res = await createProject(editingItem);
-        if (res.data.success) {
-          const updated = [res.data.data, ...projects];
-          setProjects(updated);
-          setContextProjects(updated);
-          notify('Project published successfully!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to publish project');
         }
+        const updated = [res.data.data, ...projects];
+        setProjects(updated);
+        setContextProjects(updated);
+        notify('Project published to database successfully!');
       } else {
         const id = editingItem._id || editingItem.id;
         const res = await updateProject(id, editingItem);
-        if (res.data.success) {
-          const updated = projects.map((p) => (p._id === id || p.id === id ? res.data.data : p));
-          setProjects(updated);
-          setContextProjects(updated);
-          notify('Project updated successfully!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to update project');
         }
+        const updated = projects.map((p) => (p._id === id || p.id === id ? res.data.data : p));
+        setProjects(updated);
+        setContextProjects(updated);
+        notify('Project updated in database successfully!');
       }
       setModalType(null);
       setEditingItem(null);
     } catch (err: any) {
-      notify(err.response?.data?.message || 'Error saving project', 'error');
+      notify(err.response?.data?.message || err.message || 'Error saving project', 'error');
     }
   };
 
@@ -306,26 +308,28 @@ export const AdminDashboard: React.FC = () => {
     try {
       if (isNew) {
         const res = await createSkill(editingItem);
-        if (res.data.success) {
-          const updated = [...skills, res.data.data];
-          setSkills(updated);
-          setContextSkills(updated);
-          notify('Skill added successfully!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to add skill');
         }
+        const updated = [...skills, res.data.data];
+        setSkills(updated);
+        setContextSkills(updated);
+        notify('Skill saved to database!');
       } else {
         const id = editingItem._id || editingItem.id;
         const res = await updateSkill(id, editingItem);
-        if (res.data.success) {
-          const updated = skills.map((s) => (s._id === id || s.id === id ? res.data.data : s));
-          setSkills(updated);
-          setContextSkills(updated);
-          notify('Skill updated!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to update skill');
         }
+        const updated = skills.map((s) => (s._id === id || s.id === id ? res.data.data : s));
+        setSkills(updated);
+        setContextSkills(updated);
+        notify('Skill updated in database!');
       }
       setModalType(null);
       setEditingItem(null);
     } catch (err: any) {
-      notify('Error saving skill', 'error');
+      notify(err.response?.data?.message || err.message || 'Error saving skill', 'error');
     }
   };
 
@@ -390,26 +394,28 @@ export const AdminDashboard: React.FC = () => {
 
       if (isNew) {
         const res = await createExperience(payload);
-        if (res.data.success) {
-          const updated = [res.data.data, ...experience];
-          setExperience(updated);
-          setContextExperiences(updated);
-          notify('Work experience added successfully!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to add experience');
         }
+        const updated = [res.data.data, ...experience];
+        setExperience(updated);
+        setContextExperiences(updated);
+        notify('Work experience saved to database!');
       } else {
         const id = editingItem._id || editingItem.id;
         const res = await updateExperience(id, payload);
-        if (res.data.success) {
-          const updated = experience.map((exp) => (exp._id === id || exp.id === id ? res.data.data : exp));
-          setExperience(updated);
-          setContextExperiences(updated);
-          notify('Experience updated!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to update experience');
         }
+        const updated = experience.map((exp) => (exp._id === id || exp.id === id ? res.data.data : exp));
+        setExperience(updated);
+        setContextExperiences(updated);
+        notify('Experience updated in database!');
       }
       setModalType(null);
       setEditingItem(null);
     } catch (err: any) {
-      notify(err.response?.data?.message || 'Error saving experience', 'error');
+      notify(err.response?.data?.message || err.message || 'Error saving experience', 'error');
     }
   };
 
@@ -458,26 +464,28 @@ export const AdminDashboard: React.FC = () => {
     try {
       if (isNew) {
         const res = await createEducation(editingItem);
-        if (res.data.success) {
-          const updated = [...education, res.data.data];
-          setEducation(updated);
-          setContextEducations(updated);
-          notify('Education record added!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to add education');
         }
+        const updated = [...education, res.data.data];
+        setEducation(updated);
+        setContextEducations(updated);
+        notify('Education record saved to database!');
       } else {
         const id = editingItem._id || editingItem.id;
         const res = await updateEducation(id, editingItem);
-        if (res.data.success) {
-          const updated = education.map((edu) => (edu._id === id || edu.id === id ? res.data.data : edu));
-          setEducation(updated);
-          setContextEducations(updated);
-          notify('Education record updated!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to update education');
         }
+        const updated = education.map((edu) => (edu._id === id || edu.id === id ? res.data.data : edu));
+        setEducation(updated);
+        setContextEducations(updated);
+        notify('Education record updated in database!');
       }
       setModalType(null);
       setEditingItem(null);
     } catch (err: any) {
-      notify('Error saving education', 'error');
+      notify(err.response?.data?.message || err.message || 'Error saving education', 'error');
     }
   };
 
@@ -525,26 +533,28 @@ export const AdminDashboard: React.FC = () => {
     try {
       if (isNew) {
         const res = await createCertification(editingItem);
-        if (res.data.success) {
-          const updated = [...certifications, res.data.data];
-          setCertifications(updated);
-          setContextCertifications(updated);
-          notify('Certification added!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to add certification');
         }
+        const updated = [...certifications, res.data.data];
+        setCertifications(updated);
+        setContextCertifications(updated);
+        notify('Certification saved to database!');
       } else {
         const id = editingItem._id || editingItem.id;
         const res = await updateCertification(id, editingItem);
-        if (res.data.success) {
-          const updated = certifications.map((c) => (c._id === id || c.id === id ? res.data.data : c));
-          setCertifications(updated);
-          setContextCertifications(updated);
-          notify('Certification updated!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to update certification');
         }
+        const updated = certifications.map((c) => (c._id === id || c.id === id ? res.data.data : c));
+        setCertifications(updated);
+        setContextCertifications(updated);
+        notify('Certification updated in database!');
       }
       setModalType(null);
       setEditingItem(null);
     } catch (err: any) {
-      notify('Error saving certification', 'error');
+      notify(err.response?.data?.message || err.message || 'Error saving certification', 'error');
     }
   };
 
@@ -592,26 +602,28 @@ export const AdminDashboard: React.FC = () => {
     try {
       if (isNew) {
         const res = await createService(editingItem);
-        if (res.data.success) {
-          const updated = [...services, res.data.data];
-          setServices(updated);
-          setContextServices(updated);
-          notify('Service added successfully!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to add service');
         }
+        const updated = [...services, res.data.data];
+        setServices(updated);
+        setContextServices(updated);
+        notify('Service saved to database!');
       } else {
         const id = editingItem._id || editingItem.id;
         const res = await updateService(id, editingItem);
-        if (res.data.success) {
-          const updated = services.map((s) => (s._id === id || s.id === id ? res.data.data : s));
-          setServices(updated);
-          setContextServices(updated);
-          notify('Service updated!');
+        if (!res.data?.success || !res.data?.data) {
+          throw new Error(res.data?.message || 'Failed to update service');
         }
+        const updated = services.map((s) => (s._id === id || s.id === id ? res.data.data : s));
+        setServices(updated);
+        setContextServices(updated);
+        notify('Service updated in database!');
       }
       setModalType(null);
       setEditingItem(null);
     } catch (err: any) {
-      notify('Error saving service', 'error');
+      notify(err.response?.data?.message || err.message || 'Error saving service', 'error');
     }
   };
 
@@ -753,9 +765,6 @@ export const AdminDashboard: React.FC = () => {
         profileImage: result.dataUrl
       };
 
-      setSettings(newSettings);
-      updateSettingsState(newSettings);
-
       setImageMeta({
         name: file.name,
         sizeKb: result.sizeKb,
@@ -763,56 +772,61 @@ export const AdminDashboard: React.FC = () => {
         height: result.height
       });
 
-      try {
-        const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = newSettings;
-        const res = await updateSettings(cleanUpdate);
-        if (res.data.success) {
-          updateSettingsState(res.data.data);
-          notify(`Profile photo updated!`);
-        } else {
-          notify(`Photo loaded! Click "Save Settings" to finalize.`);
-        }
-      } catch (saveErr) {
-        notify(`Photo loaded (${result.sizeKb} KB)! Click "Save Settings" to apply.`);
+      const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = newSettings as any;
+      const res = await updateSettings(cleanUpdate);
+      if (res.data?.success && res.data?.data) {
+        setSettings(res.data.data);
+        updateSettingsState(res.data.data);
+        notify('Profile photo saved to database!');
+      } else {
+        throw new Error(res.data?.message || 'Failed to persist profile photo');
       }
     } catch (err: any) {
-      notify(err.message || 'Failed to process selected image', 'error');
+      notify(err.response?.data?.message || err.message || 'Failed to save profile photo to database', 'error');
     } finally {
       setIsProcessingImage(false);
     }
   };
 
   const handleResetOriginalPhoto = async () => {
-    if (settings) {
-      const newSettings = {
+    if (!settings) return;
+    try {
+      const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = {
         ...settings,
         profileImage: ''
-      };
-      setSettings(newSettings);
-      updateSettingsState(newSettings);
-      setImageMeta(null);
-      try {
-        const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = newSettings as any;
-        await updateSettings(cleanUpdate);
-      } catch {}
-      notify('Reset to monogram crest avatar.');
+      } as any;
+      const res = await updateSettings(cleanUpdate);
+      if (res.data?.success && res.data?.data) {
+        setSettings(res.data.data);
+        updateSettingsState(res.data.data);
+        setImageMeta(null);
+        notify('Reset to monogram crest avatar in database.');
+      } else {
+        throw new Error(res.data?.message || 'Failed to reset avatar');
+      }
+    } catch (err: any) {
+      notify(err.response?.data?.message || err.message || 'Failed to update avatar in database', 'error');
     }
   };
 
   const handleRemoveProfileImage = async () => {
-    if (settings) {
-      const newSettings = {
+    if (!settings) return;
+    try {
+      const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = {
         ...settings,
         profileImage: ''
-      };
-      setSettings(newSettings);
-      updateSettingsState(newSettings);
-      setImageMeta(null);
-      try {
-        const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = newSettings;
-        await updateSettings(cleanUpdate);
-      } catch (e) {}
-      notify('Profile photo removed.');
+      } as any;
+      const res = await updateSettings(cleanUpdate);
+      if (res.data?.success && res.data?.data) {
+        setSettings(res.data.data);
+        updateSettingsState(res.data.data);
+        setImageMeta(null);
+        notify('Profile photo removed from database.');
+      } else {
+        throw new Error(res.data?.message || 'Failed to remove profile photo');
+      }
+    } catch (err: any) {
+      notify(err.response?.data?.message || err.message || 'Failed to remove photo from database', 'error');
     }
   };
 
@@ -887,13 +901,14 @@ export const AdminDashboard: React.FC = () => {
   const handleSaveSettings = async () => {
     if (!settings) return;
     try {
-      const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = settings;
+      const { _id, id, __v, createdAt, updatedAt, ...cleanUpdate } = settings as any;
       const res = await updateSettings(cleanUpdate);
-      if (res.data.success) {
+      if (res.data?.success && res.data?.data) {
+        setSettings(res.data.data);
         updateSettingsState(res.data.data);
-        notify('Portfolio profile and settings saved successfully!');
+        notify('Portfolio profile and settings saved to database!');
       } else {
-        notify(res.data.message || 'Failed to save settings', 'error');
+        notify(res.data?.message || 'Failed to save settings', 'error');
       }
     } catch (err: any) {
       notify(err.response?.data?.message || err.message || 'Failed to save settings', 'error');

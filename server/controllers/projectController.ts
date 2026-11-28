@@ -3,13 +3,14 @@ import mongoose from 'mongoose';
 import Project from '../models/Project.js';
 import { memoryStore, saveStoreToDisk } from '../data/store.js';
 import { saveBase64Image } from '../utils/fileStorage.js';
+import { stripMetaFields, toPlainObject, matchesRecordId } from '../utils/dbSync.js';
 
 export const getProjects = async (req: Request, res: Response) => {
   try {
     const { category } = req.query;
 
     if (mongoose.connection.readyState === 1) {
-      let query: any = {};
+      const query: any = {};
       if (category && category !== 'All') {
         query.category = category;
       }
@@ -17,10 +18,9 @@ export const getProjects = async (req: Request, res: Response) => {
       return res.json({ success: true, count: projects.length, data: projects });
     }
 
-    // Memory store fallback
     let filtered = [...memoryStore.projects];
     if (category && category !== 'All') {
-      filtered = filtered.filter(p => p.category === category);
+      filtered = filtered.filter((p) => p.category === category);
     }
     return res.json({ success: true, count: filtered.length, data: filtered });
   } catch (error: any) {
@@ -32,14 +32,12 @@ export const getProjectById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        const project = await Project.findById(id);
-        if (project) return res.json({ success: true, data: project });
-      }
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      const project = await Project.findById(id);
+      if (project) return res.json({ success: true, data: project });
     }
 
-    const project = memoryStore.projects.find(p => p._id === id || p.id === id);
+    const project = memoryStore.projects.find((p) => matchesRecordId(p, id));
     if (!project) {
       return res.status(404).json({ success: false, message: 'Project not found' });
     }
@@ -52,26 +50,32 @@ export const getProjectById = async (req: Request, res: Response) => {
 
 export const createProject = async (req: Request, res: Response) => {
   try {
-    const newProjectData = {
-      ...req.body,
-      createdAt: new Date()
+    const cleanData = stripMetaFields(req.body);
+    const newProjectData: Record<string, any> = {
+      ...cleanData,
+      createdAt: new Date(),
     };
 
     if (newProjectData.image && typeof newProjectData.image === 'string') {
       newProjectData.image = saveBase64Image(newProjectData.image, 'project');
     }
 
+    if (mongoose.connection.readyState === 1) {
+      const created = await Project.create(newProjectData);
+      const plain = toPlainObject(created);
+      memoryStore.projects.unshift(plain);
+      saveStoreToDisk();
+      return res.status(201).json({ success: true, data: created, message: 'Project created successfully' });
+    }
+
+    const generatedId = 'proj_' + Date.now();
     const newProj = {
-      _id: 'proj_' + Date.now(),
-      ...newProjectData
+      _id: generatedId,
+      id: generatedId,
+      ...newProjectData,
     };
     memoryStore.projects.unshift(newProj);
     saveStoreToDisk();
-
-    if (mongoose.connection.readyState === 1) {
-      const created = await Project.create(newProjectData);
-      return res.status(201).json({ success: true, data: created, message: 'Project created successfully' });
-    }
 
     return res.status(201).json({ success: true, data: newProj, message: 'Project created successfully' });
   } catch (error: any) {
@@ -82,31 +86,37 @@ export const createProject = async (req: Request, res: Response) => {
 export const updateProject = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const updateData = { ...req.body };
+    const updateData = stripMetaFields(req.body);
 
     if (updateData.image && typeof updateData.image === 'string') {
       updateData.image = saveBase64Image(updateData.image, 'project');
     }
 
-    const index = memoryStore.projects.findIndex(p => p._id === id || p.id === id);
-    if (index !== -1) {
-      memoryStore.projects[index] = {
-        ...memoryStore.projects[index],
-        ...updateData
-      };
-      saveStoreToDisk();
-    }
-
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        const updated = await Project.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
-        if (updated) return res.json({ success: true, data: updated, message: 'Project updated successfully' });
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      const updated = await Project.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+      if (updated) {
+        const plain = toPlainObject(updated);
+        const idx = memoryStore.projects.findIndex((p) => matchesRecordId(p, id));
+        if (idx !== -1) {
+          memoryStore.projects[idx] = plain;
+        } else {
+          memoryStore.projects.unshift(plain);
+        }
+        saveStoreToDisk();
+        return res.json({ success: true, data: updated, message: 'Project updated successfully' });
       }
     }
 
+    const index = memoryStore.projects.findIndex((p) => matchesRecordId(p, id));
     if (index === -1) {
       return res.status(404).json({ success: false, message: 'Project not found' });
     }
+
+    memoryStore.projects[index] = {
+      ...memoryStore.projects[index],
+      ...updateData,
+    };
+    saveStoreToDisk();
 
     return res.json({ success: true, data: memoryStore.projects[index], message: 'Project updated successfully' });
   } catch (error: any) {
@@ -118,14 +128,12 @@ export const deleteProject = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
-    memoryStore.projects = memoryStore.projects.filter(p => p._id !== id && p.id !== id);
-    saveStoreToDisk();
-
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        await Project.findByIdAndDelete(id);
-      }
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      await Project.findByIdAndDelete(id);
     }
+
+    memoryStore.projects = memoryStore.projects.filter((p) => !matchesRecordId(p, id));
+    saveStoreToDisk();
 
     return res.json({ success: true, message: 'Project deleted successfully' });
   } catch (error: any) {

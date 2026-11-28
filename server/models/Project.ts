@@ -25,7 +25,7 @@ const ProjectSchema: Schema = new Schema({
     default: 'Web Development'
   },
   technologies: { type: [String], default: [] },
-  image: { type: String, required: true },
+  image: { type: String, default: '' },
   githubUrl: { type: String, default: '' },
   liveUrl: { type: String, default: '' },
   featured: { type: Boolean, default: false },

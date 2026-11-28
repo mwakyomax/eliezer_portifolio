@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import Education from '../models/Education.js';
 import { memoryStore, saveStoreToDisk } from '../data/store.js';
+import { stripMetaFields, toPlainObject, matchesRecordId } from '../utils/dbSync.js';
 
 export const getEducation = async (req: Request, res: Response) => {
   try {
@@ -17,11 +18,16 @@ export const getEducation = async (req: Request, res: Response) => {
 
 export const createEducation = async (req: Request, res: Response) => {
   try {
+    const cleanData = stripMetaFields(req.body);
     if (mongoose.connection.readyState === 1) {
-      const created = await Education.create(req.body);
+      const created = await Education.create(cleanData);
+      const plain = toPlainObject(created);
+      memoryStore.education.unshift(plain);
+      saveStoreToDisk();
       return res.status(201).json({ success: true, data: created, message: 'Education created' });
     }
-    const newEdu = { _id: 'edu_' + Date.now(), ...req.body };
+    const generatedId = 'edu_' + Date.now();
+    const newEdu = { _id: generatedId, id: generatedId, ...cleanData };
     memoryStore.education.unshift(newEdu);
     saveStoreToDisk();
     return res.status(201).json({ success: true, data: newEdu, message: 'Education created' });
@@ -33,15 +39,21 @@ export const createEducation = async (req: Request, res: Response) => {
 export const updateEducation = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        const updated = await Education.findByIdAndUpdate(id, req.body, { new: true });
-        if (updated) return res.json({ success: true, data: updated, message: 'Education updated' });
+    const cleanData = stripMetaFields(req.body);
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      const updated = await Education.findByIdAndUpdate(id, cleanData, { new: true, runValidators: true });
+      if (updated) {
+        const plain = toPlainObject(updated);
+        const idx = memoryStore.education.findIndex((e) => matchesRecordId(e, id));
+        if (idx !== -1) memoryStore.education[idx] = plain;
+        else memoryStore.education.unshift(plain);
+        saveStoreToDisk();
+        return res.json({ success: true, data: updated, message: 'Education updated' });
       }
     }
-    const idx = memoryStore.education.findIndex(e => e._id === id || e.id === id);
+    const idx = memoryStore.education.findIndex((e) => matchesRecordId(e, id));
     if (idx !== -1) {
-      memoryStore.education[idx] = { ...memoryStore.education[idx], ...req.body };
+      memoryStore.education[idx] = { ...memoryStore.education[idx], ...cleanData };
       saveStoreToDisk();
       return res.json({ success: true, data: memoryStore.education[idx], message: 'Education updated' });
     }
@@ -54,12 +66,10 @@ export const updateEducation = async (req: Request, res: Response) => {
 export const deleteEducation = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        await Education.findByIdAndDelete(id);
-      }
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      await Education.findByIdAndDelete(id);
     }
-    memoryStore.education = memoryStore.education.filter(e => e._id !== id && e.id !== id);
+    memoryStore.education = memoryStore.education.filter((e) => !matchesRecordId(e, id));
     saveStoreToDisk();
     return res.json({ success: true, message: 'Education record deleted' });
   } catch (error: any) {

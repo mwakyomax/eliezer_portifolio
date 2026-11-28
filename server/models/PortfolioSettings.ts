@@ -35,6 +35,16 @@ export interface IPortfolioSettings extends Document {
     location: string;
     phone?: string;
   };
+  liquidNavConfig?: {
+    theme?: string;
+    mode?: string;
+    physics?: string;
+    indicatorStyle?: string;
+    blurIntensity?: string;
+    showMobileLiquidDock?: boolean;
+    showGlow?: boolean;
+    compactOnScroll?: boolean;
+  };
   updatedAt: Date;
 }
 
@@ -75,6 +85,10 @@ const PortfolioSettingsSchema: Schema = new Schema({
   contactInfo: {
     location: { type: String, default: 'Dar es Salaam, Tanzania' },
     phone: { type: String, default: '+255 629 899 017' }
+  },
+  liquidNavConfig: {
+    type: Schema.Types.Mixed,
+    default: undefined
   },
   updatedAt: { type: Date, default: Date.now }
 });

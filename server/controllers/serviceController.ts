@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import Service from '../models/Service.js';
 import { memoryStore, saveStoreToDisk } from '../data/store.js';
 import { saveBase64Image } from '../utils/fileStorage.js';
+import { stripMetaFields, toPlainObject, matchesRecordId } from '../utils/dbSync.js';
 
 export const getServices = async (req: Request, res: Response) => {
   try {
@@ -18,16 +19,20 @@ export const getServices = async (req: Request, res: Response) => {
 
 export const createService = async (req: Request, res: Response) => {
   try {
-    const servData = { ...req.body };
+    const servData = stripMetaFields(req.body);
     if (servData.image && typeof servData.image === 'string') {
       servData.image = saveBase64Image(servData.image, 'service');
     }
 
     if (mongoose.connection.readyState === 1) {
       const created = await Service.create(servData);
+      const plain = toPlainObject(created);
+      memoryStore.services.push(plain);
+      saveStoreToDisk();
       return res.status(201).json({ success: true, data: created, message: 'Service created' });
     }
-    const newServ = { _id: 'serv_' + Date.now(), ...servData };
+    const generatedId = 'serv_' + Date.now();
+    const newServ = { _id: generatedId, id: generatedId, ...servData };
     memoryStore.services.push(newServ);
     saveStoreToDisk();
     return res.status(201).json({ success: true, data: newServ, message: 'Service created' });
@@ -39,18 +44,23 @@ export const createService = async (req: Request, res: Response) => {
 export const updateService = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const servData = { ...req.body };
+    const servData = stripMetaFields(req.body);
     if (servData.image && typeof servData.image === 'string') {
       servData.image = saveBase64Image(servData.image, 'service');
     }
 
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        const updated = await Service.findByIdAndUpdate(id, servData, { new: true });
-        if (updated) return res.json({ success: true, data: updated, message: 'Service updated' });
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      const updated = await Service.findByIdAndUpdate(id, servData, { new: true, runValidators: true });
+      if (updated) {
+        const plain = toPlainObject(updated);
+        const idx = memoryStore.services.findIndex((s) => matchesRecordId(s, id));
+        if (idx !== -1) memoryStore.services[idx] = plain;
+        else memoryStore.services.push(plain);
+        saveStoreToDisk();
+        return res.json({ success: true, data: updated, message: 'Service updated' });
       }
     }
-    const idx = memoryStore.services.findIndex(s => s._id === id || s.id === id);
+    const idx = memoryStore.services.findIndex((s) => matchesRecordId(s, id));
     if (idx !== -1) {
       memoryStore.services[idx] = { ...memoryStore.services[idx], ...servData };
       saveStoreToDisk();
@@ -65,12 +75,10 @@ export const updateService = async (req: Request, res: Response) => {
 export const deleteService = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        await Service.findByIdAndDelete(id);
-      }
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      await Service.findByIdAndDelete(id);
     }
-    memoryStore.services = memoryStore.services.filter(s => s._id !== id && s.id !== id);
+    memoryStore.services = memoryStore.services.filter((s) => !matchesRecordId(s, id));
     saveStoreToDisk();
     return res.json({ success: true, message: 'Service deleted' });
   } catch (error: any) {

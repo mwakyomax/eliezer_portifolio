@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
@@ -9,7 +8,6 @@ import {
   Send,
   Github,
   Linkedin,
-  Shield,
   Home as HomeIcon,
   FolderGit2,
   Layers,
@@ -415,35 +413,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             )}
           </div>
         </div>
-      </div>
-
-      {/* Bottom Sticky Actions */}
-      <div
-        className={`p-4 border-t space-y-2 ${
-          isDarkTheme ? 'border-white/10 bg-black/15' : 'border-[#F1EBEB] bg-[#FAF9FA]'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={handleOpenContactModal}
-          className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#761A30] to-[#5E1426] hover:from-[#5E1426] hover:to-[#460E1C] text-white font-bold text-xs tracking-wide uppercase shadow-sm transition-all flex items-center justify-center space-x-2 cursor-pointer"
-        >
-          <span>Get In Touch</span>
-          <Send className="w-3.5 h-3.5" />
-        </button>
-
-        <Link
-          to="/admin"
-          onClick={() => setMobileMenuOpen(false)}
-          className={`w-full py-2 px-4 rounded-2xl text-[11px] font-mono tracking-wider uppercase text-center flex items-center justify-center space-x-2 transition-colors border cursor-pointer ${
-            isDarkTheme
-              ? 'bg-white/10 hover:bg-white/15 text-white/90 border-white/15'
-              : 'bg-slate-900 hover:bg-slate-800 text-white/90 border-slate-800'
-          }`}
-        >
-          <Shield className="w-3.5 h-3.5 text-amber-300" />
-          <span>Admin Portal</span>
-        </Link>
       </div>
     </div>
   );

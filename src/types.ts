@@ -113,6 +113,16 @@ export interface PortfolioSettings {
     email?: string;
     twitter?: string;
   };
+  liquidNavConfig?: {
+    theme?: string;
+    mode?: string;
+    physics?: string;
+    indicatorStyle?: string;
+    blurIntensity?: string;
+    showMobileLiquidDock?: boolean;
+    showGlow?: boolean;
+    compactOnScroll?: boolean;
+  };
 }
 
 export interface Project {

@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import Skill from '../models/Skill.js';
 import { memoryStore, saveStoreToDisk } from '../data/store.js';
+import { stripMetaFields, toPlainObject, matchesRecordId } from '../utils/dbSync.js';
 
 export const getSkills = async (req: Request, res: Response) => {
   try {
@@ -17,11 +18,16 @@ export const getSkills = async (req: Request, res: Response) => {
 
 export const createSkill = async (req: Request, res: Response) => {
   try {
+    const cleanData = stripMetaFields(req.body);
     if (mongoose.connection.readyState === 1) {
-      const created = await Skill.create(req.body);
+      const created = await Skill.create(cleanData);
+      const plain = toPlainObject(created);
+      memoryStore.skills.push(plain);
+      saveStoreToDisk();
       return res.status(201).json({ success: true, data: created, message: 'Skill created' });
     }
-    const newSkill = { _id: 'skill_' + Date.now(), ...req.body };
+    const generatedId = 'skill_' + Date.now();
+    const newSkill = { _id: generatedId, id: generatedId, ...cleanData };
     memoryStore.skills.push(newSkill);
     saveStoreToDisk();
     return res.status(201).json({ success: true, data: newSkill, message: 'Skill created' });
@@ -33,15 +39,21 @@ export const createSkill = async (req: Request, res: Response) => {
 export const updateSkill = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        const updated = await Skill.findByIdAndUpdate(id, req.body, { new: true });
-        if (updated) return res.json({ success: true, data: updated, message: 'Skill updated' });
+    const cleanData = stripMetaFields(req.body);
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      const updated = await Skill.findByIdAndUpdate(id, cleanData, { new: true, runValidators: true });
+      if (updated) {
+        const plain = toPlainObject(updated);
+        const idx = memoryStore.skills.findIndex((s) => matchesRecordId(s, id));
+        if (idx !== -1) memoryStore.skills[idx] = plain;
+        else memoryStore.skills.push(plain);
+        saveStoreToDisk();
+        return res.json({ success: true, data: updated, message: 'Skill updated' });
       }
     }
-    const idx = memoryStore.skills.findIndex(s => s._id === id || s.id === id);
+    const idx = memoryStore.skills.findIndex((s) => matchesRecordId(s, id));
     if (idx !== -1) {
-      memoryStore.skills[idx] = { ...memoryStore.skills[idx], ...req.body };
+      memoryStore.skills[idx] = { ...memoryStore.skills[idx], ...cleanData };
       saveStoreToDisk();
       return res.json({ success: true, data: memoryStore.skills[idx], message: 'Skill updated' });
     }
@@ -54,12 +66,10 @@ export const updateSkill = async (req: Request, res: Response) => {
 export const deleteSkill = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        await Skill.findByIdAndDelete(id);
-      }
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      await Skill.findByIdAndDelete(id);
     }
-    memoryStore.skills = memoryStore.skills.filter(s => s._id !== id && s.id !== id);
+    memoryStore.skills = memoryStore.skills.filter((s) => !matchesRecordId(s, id));
     saveStoreToDisk();
     return res.json({ success: true, message: 'Skill deleted' });
   } catch (error: any) {

@@ -2,9 +2,10 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import Message from '../models/Message.js';
 import { memoryStore, saveStoreToDisk } from '../data/store.js';
+import { toPlainObject, matchesRecordId } from '../utils/dbSync.js';
 
 const normalizeMessage = (msg: any) => {
-  const plain = typeof msg?.toObject === 'function' ? msg.toObject() : msg;
+  const plain = toPlainObject(msg);
   const isRead = Boolean(plain?.isRead ?? plain?.read ?? false);
   return { ...plain, isRead, read: isRead };
 };
@@ -24,15 +25,18 @@ export const createMessage = async (req: Request, res: Response) => {
       message,
       isRead: false,
       read: false,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
     if (mongoose.connection.readyState === 1) {
       const created = await Message.create(newMessageData);
-      return res.status(201).json({ 
-        success: true, 
-        message: 'Thank you! Your message has been sent successfully.', 
-        data: normalizeMessage(created) 
+      const normalized = normalizeMessage(created);
+      memoryStore.messages.unshift(normalized);
+      saveStoreToDisk();
+      return res.status(201).json({
+        success: true,
+        message: 'Thank you! Your message has been sent successfully.',
+        data: normalized,
       });
     }
 
@@ -40,10 +44,10 @@ export const createMessage = async (req: Request, res: Response) => {
     memoryStore.messages.unshift(newMsg);
     saveStoreToDisk();
 
-    return res.status(201).json({ 
-      success: true, 
-      message: 'Thank you! Your message has been sent successfully.', 
-      data: normalizeMessage(newMsg) 
+    return res.status(201).json({
+      success: true,
+      message: 'Thank you! Your message has been sent successfully.',
+      data: normalizeMessage(newMsg),
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, message: error.message });
@@ -69,20 +73,23 @@ export const toggleReadStatus = async (req: Request, res: Response) => {
     const { id } = req.params;
     const { isRead } = req.body;
 
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        const existing = await Message.findById(id);
-        if (existing) {
-          const nextRead = typeof isRead === 'boolean' ? isRead : !existing.isRead;
-          const updated = await Message.findByIdAndUpdate(id, { isRead: nextRead }, { new: true });
-          if (updated) {
-            return res.json({ success: true, data: normalizeMessage(updated), message: 'Message status updated' });
-          }
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      const existing = await Message.findById(id);
+      if (existing) {
+        const nextRead = typeof isRead === 'boolean' ? isRead : !existing.isRead;
+        const updated = await Message.findByIdAndUpdate(id, { isRead: nextRead }, { new: true });
+        if (updated) {
+          const normalized = normalizeMessage(updated);
+          const idx = memoryStore.messages.findIndex((m) => matchesRecordId(m, id));
+          if (idx !== -1) memoryStore.messages[idx] = normalized;
+          else memoryStore.messages.unshift(normalized);
+          saveStoreToDisk();
+          return res.json({ success: true, data: normalized, message: 'Message status updated' });
         }
       }
     }
 
-    const idx = memoryStore.messages.findIndex(m => m._id === id || m.id === id);
+    const idx = memoryStore.messages.findIndex((m) => matchesRecordId(m, id));
     if (idx !== -1) {
       const currentRead = Boolean(memoryStore.messages[idx].isRead ?? memoryStore.messages[idx].read ?? false);
       const nextRead = typeof isRead === 'boolean' ? isRead : !currentRead;
@@ -101,12 +108,10 @@ export const toggleReadStatus = async (req: Request, res: Response) => {
 export const deleteMessage = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    if (mongoose.connection.readyState === 1) {
-      if (mongoose.isValidObjectId(id)) {
-        await Message.findByIdAndDelete(id);
-      }
+    if (mongoose.connection.readyState === 1 && mongoose.isValidObjectId(id)) {
+      await Message.findByIdAndDelete(id);
     }
-    memoryStore.messages = memoryStore.messages.filter(m => m._id !== id && m.id !== id);
+    memoryStore.messages = memoryStore.messages.filter((m) => !matchesRecordId(m, id));
     saveStoreToDisk();
     return res.json({ success: true, message: 'Message deleted' });
   } catch (error: any) {

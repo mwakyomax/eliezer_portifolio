@@ -12,13 +12,15 @@ import Article from '../models/Article.js';
 import Category from '../models/Category.js';
 import { memoryStore, saveStoreToDisk } from '../data/store.js';
 import { saveBase64Image } from '../utils/fileStorage.js';
+import { stripMetaFields, toPlainObject } from '../utils/dbSync.js';
 
 export const getSettings = async (req: Request, res: Response) => {
   try {
     if (mongoose.connection.readyState === 1) {
       let settings = await PortfolioSettings.findOne();
       if (!settings) {
-        settings = await PortfolioSettings.create(memoryStore.settings);
+        const cleanInitial = stripMetaFields(memoryStore.settings || {});
+        settings = await PortfolioSettings.create(cleanInitial);
       }
       return res.json({ success: true, data: settings });
     }
@@ -30,40 +32,66 @@ export const getSettings = async (req: Request, res: Response) => {
 
 export const updateSettings = async (req: Request, res: Response) => {
   try {
-    const updateData = { ...req.body };
-    delete updateData._id;
-    delete updateData.id;
-    delete updateData.__v;
+    const updateData = stripMetaFields(req.body);
     delete updateData.createdAt;
     delete updateData.updatedAt;
 
-    // Convert any base64 profile image to a permanent disk file
     if (updateData.profileImage && typeof updateData.profileImage === 'string') {
       updateData.profileImage = saveBase64Image(updateData.profileImage, 'profile');
     }
 
+    const currentSettings = memoryStore.settings || {};
+    const mergedStats = updateData.stats
+      ? { ...(currentSettings.stats || {}), ...updateData.stats }
+      : currentSettings.stats;
+    const mergedStatistics = updateData.statistics || updateData.stats
+      ? { ...(currentSettings.statistics || {}), ...(mergedStats || {}), ...(updateData.statistics || {}) }
+      : currentSettings.statistics;
+    const mergedSocialLinks = updateData.socialLinks
+      ? { ...(currentSettings.socialLinks || {}), ...updateData.socialLinks }
+      : currentSettings.socialLinks;
+    const mergedContactInfo = updateData.contactInfo
+      ? { ...(currentSettings.contactInfo || {}), ...updateData.contactInfo }
+      : currentSettings.contactInfo;
+    const mergedLiquidNav = updateData.liquidNavConfig
+      ? { ...(currentSettings.liquidNavConfig || {}), ...updateData.liquidNavConfig }
+      : currentSettings.liquidNavConfig;
+
+    const nextPayload = {
+      ...updateData,
+      ...(mergedStats ? { stats: mergedStats } : {}),
+      ...(mergedStatistics ? { statistics: mergedStatistics } : {}),
+      ...(mergedSocialLinks ? { socialLinks: mergedSocialLinks } : {}),
+      ...(mergedContactInfo ? { contactInfo: mergedContactInfo } : {}),
+      ...(mergedLiquidNav ? { liquidNavConfig: mergedLiquidNav } : {}),
+      updatedAt: new Date(),
+    };
+
     if (mongoose.connection.readyState === 1) {
       let settings = await PortfolioSettings.findOne();
       if (settings) {
-        Object.assign(settings, updateData, { updatedAt: new Date() });
+        Object.assign(settings, nextPayload);
+        if (nextPayload.stats) settings.markModified('stats');
+        if (nextPayload.statistics) settings.markModified('statistics');
+        if (nextPayload.socialLinks) settings.markModified('socialLinks');
+        if (nextPayload.contactInfo) settings.markModified('contactInfo');
+        if (nextPayload.liquidNavConfig) settings.markModified('liquidNavConfig');
         await settings.save();
       } else {
-        settings = await PortfolioSettings.create({ ...updateData, updatedAt: new Date() });
+        const cleanInitial = stripMetaFields(currentSettings);
+        settings = await PortfolioSettings.create({ ...cleanInitial, ...nextPayload });
       }
-      // Also update memoryStore and persistent disk backup
       memoryStore.settings = {
-        ...memoryStore.settings,
-        ...updateData,
-        updatedAt: new Date()
+        ...currentSettings,
+        ...toPlainObject(settings),
       };
       saveStoreToDisk();
       return res.json({ success: true, data: settings, message: 'Settings updated successfully' });
     }
 
     memoryStore.settings = {
-      ...memoryStore.settings,
-      ...updateData,
-      updatedAt: new Date()
+      ...currentSettings,
+      ...nextPayload,
     };
     saveStoreToDisk();
     return res.json({ success: true, data: memoryStore.settings, message: 'Settings updated successfully' });
@@ -75,7 +103,6 @@ export const updateSettings = async (req: Request, res: Response) => {
 export const seedDatabase = async (req: Request, res: Response) => {
   try {
     if (mongoose.connection.readyState === 1) {
-      // Clear and populate with full portfolio dataset
       await Promise.all([
         Project.deleteMany({}),
         Skill.deleteMany({}),
@@ -86,21 +113,32 @@ export const seedDatabase = async (req: Request, res: Response) => {
         Message.deleteMany({}),
         PortfolioSettings.deleteMany({}),
         Article.deleteMany({}),
-        Category.deleteMany({})
+        Category.deleteMany({}),
       ]);
 
-      const cleanProjects = memoryStore.projects.map(({ _id, id, ...rest }) => rest);
-      const cleanSkills = memoryStore.skills.map(({ _id, id, ...rest }) => rest);
-      const cleanExp = memoryStore.experience.map(({ _id, id, ...rest }) => rest);
-      const cleanEdu = memoryStore.education.map(({ _id, id, ...rest }) => rest);
-      const cleanCerts = memoryStore.certifications.map(({ _id, id, ...rest }) => rest);
-      const cleanServ = memoryStore.services.map(({ _id, id, ...rest }) => rest);
-      const cleanMsg = memoryStore.messages.map(({ _id, id, ...rest }) => rest);
-      const cleanArticles = (memoryStore.articles || []).map(({ _id, id, ...rest }) => rest);
-      const cleanCategories = (memoryStore.categories || []).map(({ _id, id, ...rest }) => rest);
-      const { _id, id, ...cleanSettings } = memoryStore.settings;
+      const cleanProjects = memoryStore.projects.map(stripMetaFields);
+      const cleanSkills = memoryStore.skills.map(stripMetaFields);
+      const cleanExp = memoryStore.experience.map(stripMetaFields);
+      const cleanEdu = memoryStore.education.map(stripMetaFields);
+      const cleanCerts = memoryStore.certifications.map(stripMetaFields);
+      const cleanServ = memoryStore.services.map(stripMetaFields);
+      const cleanMsg = memoryStore.messages.map(stripMetaFields);
+      const cleanArticles = (memoryStore.articles || []).map(stripMetaFields);
+      const cleanCategories = (memoryStore.categories || []).map(stripMetaFields);
+      const cleanSettings = stripMetaFields(memoryStore.settings || {});
 
-      await Promise.all([
+      const [
+        insertedProjects,
+        insertedSkills,
+        insertedExp,
+        insertedEdu,
+        insertedCerts,
+        insertedServ,
+        insertedMsg,
+        insertedArticles,
+        insertedCategories,
+        insertedSettings,
+      ] = await Promise.all([
         Project.insertMany(cleanProjects),
         Skill.insertMany(cleanSkills),
         Experience.insertMany(cleanExp),
@@ -110,12 +148,24 @@ export const seedDatabase = async (req: Request, res: Response) => {
         Message.insertMany(cleanMsg),
         Article.insertMany(cleanArticles),
         Category.insertMany(cleanCategories),
-        PortfolioSettings.create(cleanSettings)
+        PortfolioSettings.create(cleanSettings),
       ]);
 
-      return res.json({ 
-        success: true, 
-        message: 'Successfully seeded entire portfolio dataset into MongoDB Atlas!',
+      memoryStore.projects = insertedProjects.map(toPlainObject);
+      memoryStore.skills = insertedSkills.map(toPlainObject);
+      memoryStore.experience = insertedExp.map(toPlainObject);
+      memoryStore.education = insertedEdu.map(toPlainObject);
+      memoryStore.certifications = insertedCerts.map(toPlainObject);
+      memoryStore.services = insertedServ.map(toPlainObject);
+      memoryStore.messages = insertedMsg.map(toPlainObject);
+      memoryStore.articles = insertedArticles.map(toPlainObject);
+      memoryStore.categories = insertedCategories.map(toPlainObject);
+      memoryStore.settings = toPlainObject(insertedSettings);
+      saveStoreToDisk();
+
+      return res.json({
+        success: true,
+        message: 'Successfully synchronized entire portfolio dataset with MongoDB!',
         counts: {
           projects: cleanProjects.length,
           skills: cleanSkills.length,
@@ -125,14 +175,15 @@ export const seedDatabase = async (req: Request, res: Response) => {
           services: cleanServ.length,
           messages: cleanMsg.length,
           articles: cleanArticles.length,
-          categories: cleanCategories.length
-        }
+          categories: cleanCategories.length,
+        },
       });
     }
 
+    saveStoreToDisk();
     return res.json({
       success: true,
-      message: 'Running in in-memory mode. Dataset already initialized.',
+      message: 'Persistent disk database synchronized.',
       counts: {
         projects: memoryStore.projects.length,
         skills: memoryStore.skills.length,
@@ -142,11 +193,10 @@ export const seedDatabase = async (req: Request, res: Response) => {
         services: memoryStore.services.length,
         messages: memoryStore.messages.length,
         articles: (memoryStore.articles || []).length,
-        categories: (memoryStore.categories || []).length
-      }
+        categories: (memoryStore.categories || []).length,
+      },
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, message: error.message });
   }
 };
-
