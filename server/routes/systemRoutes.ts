@@ -122,6 +122,8 @@ router.get('/health', async (req: Request, res: Response) => {
     storage: {
       engine: isMongoConnected ? 'MongoDB (Cloud / Clustered)' : 'In-Memory Resilient Store (High-Speed)',
       connected: isMongoConnected || true,
+      mongoConfigured: Boolean(process.env.MONGO_URI),
+      mongoReadyState: mongoose.connection.readyState,
       collectionsCount: Object.keys(counts).length,
       totalRecords,
       counts,

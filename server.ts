@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express from "express";
 import path from "path";
 import cors from "cors";
@@ -24,7 +25,7 @@ import fs from "fs";
 import { errorHandler } from "./server/middleware/errorMiddleware.js";
 import uploadRoutes from "./server/routes/uploadRoutes.js";
 
-dotenv.config();
+dotenv.config({ path: path.resolve(process.cwd(), ".env"), override: true });
 
 process.on('uncaughtException', (err) => {
   console.error('Server Uncaught Exception:', err);

@@ -126,7 +126,7 @@ export async function connectDB(): Promise<boolean> {
       console.warn('MongoDB runtime warning (handled):', err.message);
     });
     await mongoose.connect(mongoURI, {
-      serverSelectionTimeoutMS: 2500,
+      serverSelectionTimeoutMS: 15000,
     });
     console.log('MongoDB Connected successfully');
     await seedInitialData();
