@@ -35,9 +35,9 @@ export const Home: React.FC = () => {
   const seoDescription = settings?.bio || 'Professional developer & networking portfolio for Elieza Mwakyoma, featuring full-stack web, mobile Android, networking systems, and database engineering.';
 
   return (
-    <div className="min-h-screen bg-[#FDFBFB] text-[#1E1E24] flex flex-col lg:flex-row selection:bg-[#761A30] selection:text-white">
+    <div className="min-h-screen bg-[#FDFBFB] text-[#1E1E24] flex flex-col selection:bg-[#761A30] selection:text-white">
       <SEO title={seoTitle} description={seoDescription} canonicalPath="/" />
-      {/* Left Sidebar Navigation & Selector Menu */}
+      {/* Top Bar + Collapsible Left Sidebar Navigation & Selector Menu */}
       <Navbar onOpenContact={() => setIsContactOpen(true)} />
 
       {/* Main Right Content Pane */}

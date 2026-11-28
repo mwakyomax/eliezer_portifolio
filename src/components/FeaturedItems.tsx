@@ -129,7 +129,7 @@ export const FeaturedItems: React.FC = () => {
 
         {/* Loading State */}
         {isLoading && projects.length === 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {[1, 2, 3, 4].map((n) => (
               <div key={n} className="bg-[#FAF8F8] rounded-3xl p-4 border border-[#F1EBEB] animate-pulse space-y-4">
                 <div className="aspect-[4/3] rounded-2xl bg-[#F4ECEE]" />
@@ -166,7 +166,7 @@ export const FeaturedItems: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {displayedProjects.map((project) => {
               const projId = project.id || project._id || '';
               const bookmarked = isBookmarked(projId);

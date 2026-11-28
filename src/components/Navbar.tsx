@@ -44,12 +44,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
     setIsCustomizerOpen
   } = useLiquidNav();
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setMobileMenuOpen(false);
+        setSidebarOpen(false);
       }
     };
     document.addEventListener('keydown', handleKeyDown);
@@ -58,11 +58,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
 
   const scrollToSection = (id: string) => {
     setActiveSection(id);
+    setSidebarOpen(false);
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
-    setMobileMenuOpen(false);
   };
 
   const handleSelectDomain = (slug: string) => {
@@ -71,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
   };
 
   const handleOpenContactModal = () => {
-    setMobileMenuOpen(false);
+    setSidebarOpen(false);
     if (onOpenContact) {
       onOpenContact();
     } else {
@@ -150,7 +150,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
   const brandFirstName = fullName.split(' ')[0] || 'Elieza';
   const brandInitial = brandFirstName.charAt(0).toUpperCase() || 'E';
 
-  const renderSidebarContent = (isMobileDrawer: boolean) => (
+  const renderSidebarContent = () => (
     <div className={`h-full flex flex-col justify-between select-none border-r ${getSidebarTheme()}`}>
       {/* Top Brand Header */}
       <div className={`p-5 border-b ${isDarkTheme ? 'border-white/10' : 'border-[#F1EBEB]'}`}>
@@ -191,20 +191,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             </div>
           </button>
 
-          {isMobileDrawer && (
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              className={`lg:hidden p-1.5 rounded-xl transition-colors cursor-pointer ${
-                isDarkTheme
-                  ? 'bg-white/10 text-white hover:bg-white/20'
-                  : 'bg-[#FAF3F5] text-[#761A30] hover:bg-[#761A30] hover:text-white'
-              }`}
-              aria-label="Close navigation sidebar"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className={`p-1.5 rounded-xl transition-colors cursor-pointer ${
+              isDarkTheme
+                ? 'bg-white/10 text-white hover:bg-white/20'
+                : 'bg-[#FAF3F5] text-[#761A30] hover:bg-[#761A30] hover:text-white'
+            }`}
+            aria-label="Close navigation sidebar"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
       </div>
 
@@ -335,7 +333,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             <button
               type="button"
               onClick={() => {
-                setMobileMenuOpen(false);
+                setSidebarOpen(false);
                 setIsSearchOpen(true);
               }}
               className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${getInactiveRowClass()}`}
@@ -352,7 +350,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             <button
               type="button"
               onClick={() => {
-                setMobileMenuOpen(false);
+                setSidebarOpen(false);
                 setIsDockOpen(true);
               }}
               className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${getInactiveRowClass()}`}
@@ -371,7 +369,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             <button
               type="button"
               onClick={() => {
-                setMobileMenuOpen(false);
+                setSidebarOpen(false);
                 setIsCustomizerOpen(true);
               }}
               className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${getInactiveRowClass()}`}
@@ -387,6 +385,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
                 href={settings.socialLinks.github}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => setSidebarOpen(false)}
                 className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${getInactiveRowClass()}`}
               >
                 <div className="flex items-center space-x-2.5">
@@ -402,6 +401,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
                 href={settings.socialLinks.linkedin}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => setSidebarOpen(false)}
                 className={`w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${getInactiveRowClass()}`}
               >
                 <div className="flex items-center space-x-2.5">
@@ -419,20 +419,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
 
   return (
     <>
-      {/* Desktop Sticky Left Sidebar */}
-      <aside className="hidden lg:flex w-72 shrink-0 flex-col h-screen sticky top-0 z-30 shadow-2xs">
-        {renderSidebarContent(false)}
-      </aside>
-
-      {/* Mobile & Tablet Top Utility Header (Menu Toggle opens Left Sidebar Drawer) */}
+      {/* Top Utility Header across all screen sizes (Menu toggle opens Left Sidebar Drawer) */}
       <header
-        className={`lg:hidden sticky top-0 z-30 w-full border-b backdrop-blur-xl px-4 h-16 flex items-center justify-between shadow-2xs ${getMobileHeaderTheme()}`}
+        className={`sticky top-0 z-30 w-full border-b backdrop-blur-xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between shadow-2xs ${getMobileHeaderTheme()}`}
       >
         <div className="flex items-center space-x-3">
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className={`p-2 rounded-xl transition-colors cursor-pointer ${
+            onClick={() => setSidebarOpen(true)}
+            className={`p-2 rounded-xl transition-colors cursor-pointer flex items-center space-x-2 ${
               isDarkTheme
                 ? 'bg-white/10 text-white hover:bg-white/20'
                 : 'bg-[#FAF3F5] text-[#761A30] hover:bg-[#761A30] hover:text-white'
@@ -440,6 +435,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             aria-label="Open Left Navigation Sidebar"
           >
             <Menu className="w-5 h-5" />
+            <span className="hidden sm:inline text-xs font-bold pr-1">Menu</span>
           </button>
 
           <button
@@ -456,7 +452,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
           </button>
         </div>
 
-        <div className="flex items-center space-x-1.5">
+        <div className="flex items-center space-x-1.5 sm:space-x-2.5">
           <button
             type="button"
             onClick={() => setIsSearchOpen(true)}
@@ -483,7 +479,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
           <button
             type="button"
             onClick={handleOpenContactModal}
-            className="ml-1 inline-flex items-center space-x-1 px-3 py-1.5 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white text-[11px] font-bold uppercase tracking-wide shadow-xs cursor-pointer"
+            className="ml-1 inline-flex items-center space-x-1 px-3.5 py-1.5 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white text-[11px] font-bold uppercase tracking-wide shadow-xs cursor-pointer"
           >
             <span>Contact</span>
             <Send className="w-3 h-3" />
@@ -491,15 +487,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
         </div>
       </header>
 
-      {/* Mobile & Tablet Left Slide-In Sidebar Drawer */}
+      {/* Collapsible Left Slide-In Sidebar Drawer (All Screen Sizes) */}
       <AnimatePresence>
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden flex">
+        {sidebarOpen && (
+          <div className="fixed inset-0 z-50 flex">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={() => setSidebarOpen(false)}
               className="fixed inset-0 bg-black/50 backdrop-blur-xs"
             />
             <motion.aside
@@ -509,7 +505,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
               transition={springConfig}
               className="relative w-72 max-w-[85vw] h-full z-10 shadow-2xl"
             >
-              {renderSidebarContent(true)}
+              {renderSidebarContent()}
             </motion.aside>
           </div>
         )}
