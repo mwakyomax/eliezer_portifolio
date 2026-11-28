@@ -63,18 +63,18 @@ const PortfolioSettingsSchema: Schema = new Schema({
   email: { type: String, default: 'eliezaeliezer1318@gmail.com' },
   phone: { type: String, default: '+255 629 899 017' },
   stats: {
-    projectsCompleted: { type: Number, default: 12 },
-    technologiesMastered: { type: Number, default: 18 },
-    yearsExperience: { type: Number, default: 3 },
-    certificationsCount: { type: Number, default: 5 },
-    rating: { type: Number, default: 4.9 },
-    satisfiedUsers: { type: String, default: '2.5k+' }
+    projectsCompleted: { type: Number, default: 0 },
+    technologiesMastered: { type: Number, default: 0 },
+    yearsExperience: { type: Number, default: 0 },
+    certificationsCount: { type: Number, default: 0 },
+    rating: { type: Number, default: 0 },
+    satisfiedUsers: { type: String, default: '' }
   },
   statistics: {
-    projectsCompleted: { type: Number, default: 12 },
-    technologiesMastered: { type: Number, default: 18 },
-    yearsExperience: { type: Number, default: 3 },
-    certificationsCount: { type: Number, default: 5 }
+    projectsCompleted: { type: Number, default: 0 },
+    technologiesMastered: { type: Number, default: 0 },
+    yearsExperience: { type: Number, default: 0 },
+    certificationsCount: { type: Number, default: 0 }
   },
   socialLinks: {
     github: { type: String, default: 'https://github.com/mwakyomax' },

@@ -380,7 +380,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Ensure all default projects, skills, education, and credentials are fully loaded into MongoDB.
+              Synchronize your portfolio records, experience, services, and settings with MongoDB.
             </p>
             <button
               type="button"

@@ -66,46 +66,54 @@ export const PopularCategory: React.FC = () => {
         </div>
 
         {/* Category Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
-          {categories.map((cat) => {
-            const isSelected = selectedCategory === cat.slug;
-            return (
-              <div
-                key={cat.id}
-                onClick={() => handleCategoryClick(cat.slug)}
-                className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-between text-center cursor-pointer transition-all duration-300 border ${
-                  isSelected
-                    ? 'bg-[#FAF3F5] border-[#761A30] shadow-lg ring-2 ring-[#761A30]/20 -translate-y-1'
-                    : 'bg-white hover:bg-[#FAF8F8] border-[#F1EBEB] hover:border-[#761A30]/40 hover:shadow-md hover:-translate-y-1'
-                }`}
-              >
-                {/* Top Right arrow hint on hover */}
-                <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#761A30]" />
-                </div>
+        {categories.length === 0 ? (
+          <div className="bg-white rounded-3xl p-10 border border-[#F1EBEB] text-center space-y-2">
+            <Code2 className="w-8 h-8 text-[#761A30] mx-auto" />
+            <p className="text-sm font-bold text-[#18181B]">No domain categories published yet.</p>
+            <p className="text-xs text-[#71717A]">Categories added in your database will appear here.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
+            {categories.map((cat) => {
+              const isSelected = selectedCategory === cat.slug;
+              return (
+                <div
+                  key={cat.id || cat._id}
+                  onClick={() => handleCategoryClick(cat.slug)}
+                  className={`group relative rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-between text-center cursor-pointer transition-all duration-300 border ${
+                    isSelected
+                      ? 'bg-[#FAF3F5] border-[#761A30] shadow-lg ring-2 ring-[#761A30]/20 -translate-y-1'
+                      : 'bg-white hover:bg-[#FAF8F8] border-[#F1EBEB] hover:border-[#761A30]/40 hover:shadow-md hover:-translate-y-1'
+                  }`}
+                >
+                  {/* Top Right arrow hint on hover */}
+                  <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#761A30]" />
+                  </div>
 
-                {/* Icon Container with subtle rounded background */}
-                <div className={`p-4 rounded-2xl mb-4 transition-transform duration-300 group-hover:scale-110 ${
-                  isSelected ? 'bg-white shadow-xs' : 'bg-[#FAF3F5] group-hover:bg-white'
-                }`}>
-                  {getIcon(cat.iconName)}
-                </div>
-
-                {/* Name & Count */}
-                <div className="space-y-1">
-                  <h3 className={`text-sm sm:text-base font-bold transition-colors ${
-                    isSelected ? 'text-[#761A30]' : 'text-[#18181B] group-hover:text-[#761A30]'
+                  {/* Icon Container with subtle rounded background */}
+                  <div className={`p-4 rounded-2xl mb-4 transition-transform duration-300 group-hover:scale-110 ${
+                    isSelected ? 'bg-white shadow-xs' : 'bg-[#FAF3F5] group-hover:bg-white'
                   }`}>
-                    {cat.name}
-                  </h3>
-                  <p className="text-xs font-semibold text-[#A1A1AA]">
-                    {cat.itemCount}
-                  </p>
+                    {getIcon(cat.iconName)}
+                  </div>
+
+                  {/* Name & Count */}
+                  <div className="space-y-1">
+                    <h3 className={`text-sm sm:text-base font-bold transition-colors ${
+                      isSelected ? 'text-[#761A30]' : 'text-[#18181B] group-hover:text-[#761A30]'
+                    }`}>
+                      {cat.name}
+                    </h3>
+                    <p className="text-xs font-semibold text-[#A1A1AA]">
+                      {cat.itemCount}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
 
       </div>
     </section>

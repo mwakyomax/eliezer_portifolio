@@ -218,10 +218,10 @@ export const AdminDashboard: React.FC = () => {
       title: '',
       description: '',
       category: 'Web Development',
-      technologies: ['React', 'TypeScript', 'Tailwind CSS'],
-      image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=800',
-      githubUrl: 'https://github.com/eliezamwakyoma',
-      featured: true,
+      technologies: [],
+      image: '',
+      githubUrl: '',
+      featured: false,
       problemStatement: '',
       solution: ''
     });
@@ -358,12 +358,12 @@ export const AdminDashboard: React.FC = () => {
     setEditingItem({
       title: '',
       company: '',
-      location: 'Dar es Salaam, Tanzania',
-      startDate: '2023',
-      endDate: 'Present',
-      current: true,
-      description: ['Engineered scalable full-stack web and mobile features', 'Designed and tested enterprise network architecture and routing protocols'],
-      technologies: ['React', 'TypeScript', 'Node.js', 'Cisco Packet Tracer']
+      location: '',
+      startDate: '',
+      endDate: '',
+      current: false,
+      description: [],
+      technologies: []
     });
     setTempTechInput('');
     setTempDescInput('');
@@ -442,13 +442,13 @@ export const AdminDashboard: React.FC = () => {
   const handleOpenNewEducation = () => {
     setIsNew(true);
     setEditingItem({
-      degree: 'B.Sc. in Computer Science',
-      institution: 'St. Joseph University in Tanzania',
-      fieldOfStudy: 'Software Engineering & Computer Networks',
-      startDate: '2021',
-      endDate: '2024',
-      grade: 'Distinction / Honors',
-      activities: 'Lead Student Developer & Network Lab Coordinator'
+      degree: '',
+      institution: '',
+      fieldOfStudy: '',
+      startDate: '',
+      endDate: '',
+      grade: '',
+      activities: ''
     });
     setModalType('education');
   };
@@ -651,11 +651,11 @@ export const AdminDashboard: React.FC = () => {
     setIsNew(true);
     setEditingItem({
       title: '',
-      category: 'Backend Architecture',
+      category: '',
       date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-      readTime: '6 min read',
-      author: settings?.fullName || 'Elieza Mwakyoma',
-      image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
+      readTime: '',
+      author: settings?.fullName || '',
+      image: '',
       excerpt: '',
       content: '',
     });

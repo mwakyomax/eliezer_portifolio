@@ -25,10 +25,10 @@ export const About: React.FC<AboutProps> = ({ settings }) => {
   }, [settings?.profileImage, imgError]);
 
   const stats = settings?.statistics || {
-    projectsCompleted: 12,
-    technologiesMastered: 18,
-    yearsExperience: 3,
-    certificationsCount: 5,
+    projectsCompleted: 0,
+    technologiesMastered: 0,
+    yearsExperience: 0,
+    certificationsCount: 0,
   };
 
   const interests = [
