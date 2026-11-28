@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { User, Target, Award, Code, Database, Shield, Cpu, BookOpen, Layers } from 'lucide-react';
 import { PortfolioSettings } from '../types';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 interface AboutProps {
   settings?: PortfolioSettings;
@@ -12,16 +13,11 @@ export const About: React.FC<AboutProps> = ({ settings }) => {
 
   React.useEffect(() => {
     setImgError(false);
-  }, [settings?.profileImage]);
+  }, [settings?.profileImage, settings?.updatedAt]);
 
   const profileImage = React.useMemo(() => {
     if (imgError) return '';
-    const img = settings?.profileImage;
-    if (!img) return '';
-    if (img.startsWith('/src/assets/images/') || img.includes('elieza_official_portrait')) {
-      return '';
-    }
-    return img;
+    return resolveMediaUrl(settings?.profileImage);
   }, [settings?.profileImage, imgError]);
 
   const stats = settings?.statistics || {

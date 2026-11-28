@@ -5,6 +5,7 @@ import {
   RefreshCw, Plus, Sparkles, Bell
 } from 'lucide-react';
 import { PortfolioSettings } from '../../../types';
+import { resolveMediaUrl } from '../../../utils/imageUtils';
 
 interface AdminHeaderProps {
   activeTab: string;
@@ -27,6 +28,13 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   onSeedDatabase,
   settings,
 }) => {
+  const [imgError, setImgError] = React.useState(false);
+  const profileImgUrl = resolveMediaUrl(settings?.profileImage);
+
+  React.useEffect(() => {
+    setImgError(false);
+  }, [settings?.profileImage, settings?.updatedAt]);
+
   const getTabTitle = (tab: string) => {
     switch (tab) {
       case 'dashboard': return { category: 'Console', title: 'Executive Overview' };
@@ -130,10 +138,12 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           className="flex items-center pl-1 cursor-pointer group"
           title="Portfolio Settings"
         >
-          {settings?.profileImage ? (
+          {profileImgUrl && !imgError ? (
             <img
-              src={settings.profileImage}
+              src={profileImgUrl}
               alt="Admin avatar"
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
               className="w-8 h-8 rounded-full object-cover border-2 border-[#761A30]/30 group-hover:border-[#761A30] transition-colors"
             />
           ) : (

@@ -32,7 +32,7 @@ function getMimeTypeFromExt(ext: string): string {
 }
 
 function prepareImageFile(dataUri: string, prefix = 'upload') {
-  const matches = dataUri.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+  const matches = dataUri.match(/^data:image\/([a-zA-Z0-9+.-]+)(?:;[^,]*)?;base64,(.+)$/s);
   if (!matches || matches.length < 3) {
     return null;
   }
@@ -43,6 +43,9 @@ function prepareImageFile(dataUri: string, prefix = 'upload') {
 
   const base64Data = matches[2];
   const buffer = Buffer.from(base64Data, 'base64');
+  if (!buffer || buffer.length === 0) {
+    return null;
+  }
   const safePrefix = prefix.replace(/[^a-zA-Z0-9_-]/g, '_');
   const filename = `${safePrefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const mimeType = getMimeTypeFromExt(ext);
@@ -64,7 +67,7 @@ function writeBufferToDisk(filename: string, buffer: Buffer) {
 
 /**
  * Saves a base64 Data URI to both disk cache (public/uploads/) and MongoDB Media collection.
- * Awaits MongoDB persistence so /uploads/:filename is immediately resolvable across instances.
+ * Awaits MongoDB persistence so /api/media/:filename and /uploads/:filename are immediately resolvable across instances.
  */
 export async function saveBase64ImageAsync(dataUri: string, prefix = 'upload'): Promise<string> {
   if (!dataUri || typeof dataUri !== 'string') return dataUri;
@@ -88,7 +91,7 @@ export async function saveBase64ImageAsync(dataUri: string, prefix = 'upload'): 
     }
 
     console.log(`[Storage] Saved uploaded image (${filename}, ${Math.round(buffer.length / 1024)} KB)`);
-    return `/uploads/${filename}`;
+    return `/api/media/${filename}`;
   } catch (err) {
     console.error('[Storage] Error saving base64 image:', err);
     return dataUri;
@@ -121,7 +124,7 @@ export function saveBase64Image(dataUri: string, prefix = 'upload'): string {
     }
 
     console.log(`[Storage] Saved uploaded image to disk: ${filename} (${Math.round(buffer.length / 1024)} KB)`);
-    return `/uploads/${filename}`;
+    return `/api/media/${filename}`;
   } catch (err) {
     console.error('[Storage] Error saving base64 image to disk:', err);
     return dataUri;

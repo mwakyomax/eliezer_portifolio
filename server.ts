@@ -72,7 +72,7 @@ async function startServer() {
     res.set('X-Content-Type-Options', 'nosniff');
 
     // Static GET API caching policy: 30s cache, stale-while-revalidate 60s
-    if (req.method === 'GET') {
+    if (req.method === 'GET' || req.method === 'HEAD') {
       const publicCachePaths = [
         '/api/projects',
         '/api/skills',
@@ -82,13 +82,12 @@ async function startServer() {
         '/api/services',
         '/api/articles',
         '/api/categories',
-        '/api/settings',
       ];
       const isPublicCacheable = publicCachePaths.some((p) => req.path.startsWith(p));
-      if (isPublicCacheable) {
-        res.set('Cache-Control', 'no-cache');
-      } else if (req.path.startsWith('/api/system/health') || req.path.startsWith('/api/messages') || req.path.startsWith('/api/auth')) {
+      if (req.path.startsWith('/api/settings') || req.path.startsWith('/api/system/health') || req.path.startsWith('/api/messages') || req.path.startsWith('/api/auth')) {
         res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      } else if (isPublicCacheable) {
+        res.set('Cache-Control', 'no-cache');
       }
     } else {
       // Mutations should invalidate caches
@@ -126,34 +125,57 @@ async function startServer() {
       fs.mkdirSync(uploadsPath, { recursive: true });
     } catch {}
   }
-  app.use('/uploads', express.static(uploadsPath, { maxAge: '30d' }));
-  app.get('/uploads/:filename', async (req, res) => {
+
+  const getMimeType = (filename: string) => {
+    const ext = path.extname(filename).toLowerCase();
+    if (ext === '.png') return 'image/png';
+    if (ext === '.webp') return 'image/webp';
+    if (ext === '.gif') return 'image/gif';
+    if (ext === '.svg') return 'image/svg+xml';
+    return 'image/jpeg';
+  };
+
+  const serveUploadedMedia = async (req: express.Request, res: express.Response) => {
     try {
-      const safeName = path.basename(req.params.filename || '');
+      const safeName = path.basename((req.params.filename || '').split('?')[0]);
       if (!safeName) {
         return res.status(404).json({ success: false, message: 'Media not found' });
       }
+      res.set('Cross-Origin-Resource-Policy', 'cross-origin');
       const diskPath = path.join(uploadsPath, safeName);
       if (fs.existsSync(diskPath)) {
-        return res.sendFile(diskPath);
+        try {
+          const stat = fs.statSync(diskPath);
+          if (stat.isFile() && stat.size > 0) {
+            res.set('Content-Type', getMimeType(safeName));
+            res.set('Cache-Control', 'public, max-age=2592000');
+            return res.sendFile(diskPath);
+          }
+        } catch {}
       }
       if (mongoose.connection.readyState === 1) {
         const media = await Media.findOne({ filename: safeName }).lean();
         if (media && media.data) {
           const buf = Buffer.isBuffer(media.data) ? media.data : Buffer.from((media.data as any).buffer || media.data);
-          try {
-            fs.writeFileSync(diskPath, buf);
-          } catch {}
-          res.set('Content-Type', media.mimeType || 'image/jpeg');
-          res.set('Cache-Control', 'public, max-age=2592000');
-          return res.send(buf);
+          if (buf.length > 0) {
+            try {
+              fs.writeFileSync(diskPath, buf);
+            } catch {}
+            res.set('Content-Type', media.mimeType || getMimeType(safeName));
+            res.set('Cache-Control', 'public, max-age=2592000');
+            return res.send(buf);
+          }
         }
       }
       return res.status(404).json({ success: false, message: 'Uploaded image not found' });
     } catch (err) {
       return res.status(500).json({ success: false, message: 'Failed to load uploaded image' });
     }
-  });
+  };
+
+  app.get('/api/media/:filename', serveUploadedMedia);
+  app.get('/uploads/:filename', serveUploadedMedia);
+  app.use('/uploads', express.static(uploadsPath, { maxAge: '30d' }));
 
   // Static public assets (robots.txt, sitemap.xml, site.webmanifest, etc.)
   const publicPath = path.join(process.cwd(), 'public');

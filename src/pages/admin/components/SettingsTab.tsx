@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { PortfolioSettings } from '../../../types';
 import { useLiquidNav } from '../../../context/LiquidNavContext';
+import { resolveMediaUrl } from '../../../utils/imageUtils';
 
 interface SettingsTabProps {
   settings: PortfolioSettings | null;
@@ -37,6 +38,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   const [activeSection, setActiveSection] = useState<'portrait' | 'bio' | 'metrics' | 'liquid'>('portrait');
   const [isDragging, setIsDragging] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [imgError, setImgError] = useState(false);
+  const profileImgUrl = resolveMediaUrl(settings?.profileImage);
+
+  React.useEffect(() => {
+    setImgError(false);
+  }, [settings?.profileImage, settings?.updatedAt]);
 
   if (!settings) return null;
 
@@ -133,24 +140,36 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 </span>
 
                 <div className="relative w-48 h-64 rounded-t-full rounded-b-2xl overflow-hidden border-3 border-[#761A30] shadow-md bg-white">
-                  {settings.profileImage ? (
+                  {profileImgUrl && !imgError ? (
                     <img
-                      src={settings.profileImage}
+                      src={profileImgUrl}
                       alt="Hero Arch Preview"
+                      referrerPolicy="no-referrer"
+                      onError={() => setImgError(true)}
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-[#71717A] space-y-2">
+                    <div className="w-full h-full flex flex-col items-center justify-center text-[#71717A] space-y-2 px-4 text-center">
                       <Camera className="w-8 h-8" />
-                      <span className="text-xs font-bold">No Photo</span>
+                      <span className="text-xs font-bold">
+                        {imgError ? 'Image failed to load' : 'No Photo'}
+                      </span>
                     </div>
                   )}
                 </div>
 
                 <div className="flex items-center space-x-3">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#761A30] shadow-xs">
-                    {settings.profileImage && (
-                      <img src={settings.profileImage} alt="Avatar" className="w-full h-full object-cover" />
+                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#761A30] shadow-xs bg-[#FAF3F5] flex items-center justify-center">
+                    {profileImgUrl && !imgError ? (
+                      <img
+                        src={profileImgUrl}
+                        alt="Avatar"
+                        referrerPolicy="no-referrer"
+                        onError={() => setImgError(true)}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <User className="w-5 h-5 text-[#761A30]" />
                     )}
                   </div>
                   <div className="text-xs">
@@ -223,13 +242,23 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                   <label className="text-xs font-bold text-[#18181B]">
                     Direct Image URL
                   </label>
-                  <input
-                    type="text"
-                    value={settings.profileImage || ''}
-                    onChange={(e) => onUpdateSettings({ ...settings, profileImage: e.target.value })}
-                    placeholder="https://images.unsplash.com/... or paste image URL"
-                    className="w-full p-3 rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] text-xs focus:outline-none focus:border-[#761A30]"
-                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={settings.profileImage || ''}
+                      onChange={(e) => onUpdateSettings({ ...settings, profileImage: e.target.value })}
+                      placeholder="https://images.unsplash.com/... or paste image URL"
+                      className="flex-1 p-3 rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] text-xs focus:outline-none focus:border-[#761A30]"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleSave}
+                      disabled={isSaving}
+                      className="px-4 py-3 rounded-2xl bg-[#761A30] hover:bg-[#5E1426] text-white text-xs font-bold transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                    >
+                      {isSaving ? 'Saving...' : 'Apply URL'}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Action Buttons */}

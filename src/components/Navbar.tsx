@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useLiquidNav } from '../context/LiquidNavContext';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 interface NavbarProps {
   onOpenContact?: () => void;
@@ -46,10 +47,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const profileImgUrl = resolveMediaUrl(settings?.profileImage);
 
   useEffect(() => {
     setImgError(false);
-  }, [settings?.profileImage]);
+  }, [settings?.profileImage, settings?.updatedAt]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -166,9 +168,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             className="flex items-center space-x-3 group text-left cursor-pointer"
           >
             <div className="relative">
-              {settings?.profileImage && !imgError && !settings.profileImage.startsWith('/src/assets/images/') ? (
+              {profileImgUrl && !imgError ? (
                 <img
-                  src={settings.profileImage}
+                  src={profileImgUrl}
                   alt={fullName}
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}
@@ -450,9 +452,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenContact }) => {
             onClick={() => scrollToSection('hero')}
             className="flex items-center space-x-2.5 text-left cursor-pointer"
           >
-            {settings?.profileImage && !imgError && !settings.profileImage.startsWith('/src/assets/images/') ? (
+            {profileImgUrl && !imgError ? (
               <img
-                src={settings.profileImage}
+                src={profileImgUrl}
                 alt={fullName}
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}

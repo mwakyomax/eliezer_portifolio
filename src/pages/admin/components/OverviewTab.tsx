@@ -5,6 +5,7 @@ import {
   ArrowRight, Shield, RefreshCw
 } from 'lucide-react';
 import { Project, Skill, Experience, Message, PortfolioSettings } from '../../../types';
+import { resolveMediaUrl } from '../../../utils/imageUtils';
 
 interface OverviewTabProps {
   projects: Project[];
@@ -35,6 +36,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   onSeedDatabase,
   isSeeding,
 }) => {
+  const [imgError, setImgError] = React.useState(false);
+  const profileImgUrl = resolveMediaUrl(settings?.profileImage);
+
+  React.useEffect(() => {
+    setImgError(false);
+  }, [settings?.profileImage, settings?.updatedAt]);
+
   const unreadMessages = messages.filter((m) => !isMsgRead(m));
   const recentMessages = messages.slice(0, 5);
 
@@ -318,10 +326,12 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
             <div className="text-center space-y-3">
               <div className="relative inline-block">
-                {settings?.profileImage ? (
+                {profileImgUrl && !imgError ? (
                   <img
-                    src={settings.profileImage}
+                    src={profileImgUrl}
                     alt="Profile"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
                     className="w-20 h-20 rounded-full object-cover mx-auto border-3 border-[#761A30]/30 shadow-sm"
                   />
                 ) : (

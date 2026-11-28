@@ -11,14 +11,16 @@ import {
   Shield
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 export const Footer: React.FC = () => {
   const { settings, setIsContactOpen } = usePortfolio();
   const [imgError, setImgError] = React.useState(false);
+  const profileImgUrl = resolveMediaUrl(settings?.profileImage);
 
   React.useEffect(() => {
     setImgError(false);
-  }, [settings?.profileImage]);
+  }, [settings?.profileImage, settings?.updatedAt]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -44,9 +46,9 @@ export const Footer: React.FC = () => {
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center space-x-3">
-              {settings?.profileImage && !imgError && !settings.profileImage.startsWith('/src/assets/images/') ? (
+              {profileImgUrl && !imgError ? (
                 <img
-                  src={settings.profileImage}
+                  src={profileImgUrl}
                   alt={brandName}
                   referrerPolicy="no-referrer"
                   onError={() => setImgError(true)}

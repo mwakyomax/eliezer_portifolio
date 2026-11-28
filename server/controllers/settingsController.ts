@@ -22,6 +22,10 @@ export const getSettings = async (req: Request, res: Response) => {
         const cleanInitial = stripMetaFields(memoryStore.settings || {});
         settings = await PortfolioSettings.create(cleanInitial);
       }
+      memoryStore.settings = {
+        ...(memoryStore.settings || {}),
+        ...toPlainObject(settings),
+      };
       return res.json({ success: true, data: settings });
     }
     return res.json({ success: true, data: memoryStore.settings });
@@ -40,7 +44,11 @@ export const updateSettings = async (req: Request, res: Response) => {
       updateData.profileImage = await saveBase64ImageAsync(updateData.profileImage, 'profile');
     }
 
-    const currentSettings = memoryStore.settings || {};
+    const existingDoc = mongoose.connection.readyState === 1
+      ? await PortfolioSettings.findOne()
+      : null;
+    const currentSettings = existingDoc ? toPlainObject(existingDoc) : (memoryStore.settings || {});
+
     const mergedStats = updateData.stats
       ? { ...(currentSettings.stats || {}), ...updateData.stats }
       : currentSettings.stats;
@@ -68,7 +76,7 @@ export const updateSettings = async (req: Request, res: Response) => {
     };
 
     if (mongoose.connection.readyState === 1) {
-      let settings = await PortfolioSettings.findOne();
+      let settings = existingDoc;
       if (settings) {
         Object.assign(settings, nextPayload);
         if (nextPayload.stats) settings.markModified('stats');

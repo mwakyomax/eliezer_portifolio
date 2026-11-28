@@ -11,7 +11,7 @@ import Message from '../models/Message.js';
 import PortfolioSettings from '../models/PortfolioSettings.js';
 import Article from '../models/Article.js';
 import Category from '../models/Category.js';
-import { memoryStore } from '../data/store.js';
+import { memoryStore, saveStoreToDisk } from '../data/store.js';
 
 async function seedInitialData() {
   try {
@@ -91,6 +91,12 @@ async function seedInitialData() {
       const { _id, id, ...cleanSettings } = memoryStore.settings;
       await PortfolioSettings.create(cleanSettings);
       console.log(`[Database] Seeded default portfolio settings into MongoDB.`);
+    } else if (settingsCount > 0) {
+      const liveSettings = await PortfolioSettings.findOne().lean();
+      if (liveSettings) {
+        memoryStore.settings = { ...memoryStore.settings, ...liveSettings };
+        saveStoreToDisk();
+      }
     }
 
     // 10. Articles

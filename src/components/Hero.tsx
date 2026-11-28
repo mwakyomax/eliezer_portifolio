@@ -2,25 +2,21 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { motion } from 'motion/react';
+import { resolveMediaUrl } from '../utils/imageUtils';
 
 export const Hero: React.FC = () => {
   const { settings, projects, experiences, isLoading, setIsSpecialHighlightOpen } = usePortfolio();
   const [imgError, setImgError] = useState(false);
 
-  // Reset img error if admin updates profile picture
+  // Reset img error if admin updates profile picture or settings reload
   useEffect(() => {
     setImgError(false);
-  }, [settings?.profileImage]);
+  }, [settings?.profileImage, settings?.updatedAt]);
 
   // Safely resolve the display image uploaded by admin
   const displayImage = useMemo(() => {
     if (imgError) return '';
-    const img = settings?.profileImage;
-    if (!img) return '';
-    if (img.startsWith('/src/assets/images/') || img.includes('elieza_official_portrait')) {
-      return '';
-    }
-    return img;
+    return resolveMediaUrl(settings?.profileImage);
   }, [settings?.profileImage, imgError]);
 
   const scrollToProjects = () => {

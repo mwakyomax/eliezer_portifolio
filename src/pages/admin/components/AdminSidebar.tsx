@@ -6,6 +6,7 @@ import {
   ArrowUpRight, Shield, X, Sparkles, Sliders, BookOpen, Zap
 } from 'lucide-react';
 import { PortfolioSettings } from '../../../types';
+import { resolveMediaUrl } from '../../../utils/imageUtils';
 
 interface NavItem {
   id: string;
@@ -57,6 +58,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   onSeedDatabase,
   onLogout,
 }) => {
+  const [imgError, setImgError] = React.useState(false);
+  const profileImgUrl = resolveMediaUrl(settings?.profileImage);
+
+  React.useEffect(() => {
+    setImgError(false);
+  }, [settings?.profileImage, settings?.updatedAt]);
+
   const navSections: NavSection[] = [
     {
       title: 'WORKSPACE',
@@ -103,9 +111,19 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             onClick={closeMobileMenu}
           >
             <div className="relative">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#761A30] to-[#4D0E1D] flex items-center justify-center text-white font-serif font-black text-xl shadow-md group-hover:scale-105 transition-transform">
-                E
-              </div>
+              {profileImgUrl && !imgError ? (
+                <img
+                  src={profileImgUrl}
+                  alt={settings?.fullName || 'Elieza'}
+                  referrerPolicy="no-referrer"
+                  onError={() => setImgError(true)}
+                  className="w-10 h-10 rounded-2xl object-cover border border-[#761A30]/30 shadow-md group-hover:scale-105 transition-transform"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#761A30] to-[#4D0E1D] flex items-center justify-center text-white font-serif font-black text-xl shadow-md group-hover:scale-105 transition-transform">
+                  E
+                </div>
+              )}
               <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white ring-1 ring-emerald-500/30 animate-pulse" />
             </div>
 
@@ -135,10 +153,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         {/* Admin User Mini Card */}
         <div className="mt-4 p-3 rounded-2xl bg-[#FAF3F5]/80 border border-[#F4ECEE] flex items-center justify-between">
           <div className="flex items-center space-x-2.5 min-w-0">
-            {settings?.profileImage ? (
+            {profileImgUrl && !imgError ? (
               <img
-                src={settings.profileImage}
+                src={profileImgUrl}
                 alt="Admin"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
                 className="w-8 h-8 rounded-full object-cover border border-[#761A30]/30 shrink-0"
               />
             ) : (
