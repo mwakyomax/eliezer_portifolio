@@ -52,18 +52,18 @@ export const ArticlesTab: React.FC<ArticlesTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-[#EAE3E5]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#EAE3E5]">
         <div>
           <div className="flex items-baseline space-x-2.5">
             <h2 className="text-lg font-extrabold text-[#18181B] tracking-tight">
-              Tech Journal & Case Studies
+              Articles
             </h2>
             <span className="text-xs font-semibold text-[#761A30] tabular-nums">
-              {articles.length} publications
+              {articles.length} total
             </span>
           </div>
           <p className="text-xs text-[#71717A] mt-0.5">
-            Publish deep-dive engineering articles covering Backend Architecture, Algorithms, and Mobile Engineering.
+            Write and edit technical articles and notes.
           </p>
         </div>
 
@@ -73,7 +73,7 @@ export const ArticlesTab: React.FC<ArticlesTabProps> = ({
           className="inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white font-bold text-xs transition-colors cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Publish Article</span>
+          <span>New Article</span>
         </button>
       </div>
 

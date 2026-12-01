@@ -11,12 +11,10 @@ import {
   Mail,
   Settings,
   LogOut,
-  RefreshCw,
   Globe,
   ArrowUpRight,
   X,
-  BookOpen,
-  Zap
+  BookOpen
 } from 'lucide-react';
 import { PortfolioSettings } from '../../../types';
 import { resolveMediaUrl } from '../../../utils/imageUtils';
@@ -48,8 +46,6 @@ interface AdminSidebarProps {
   messagesCount: number;
   unreadMessagesCount: number;
   settings: PortfolioSettings | null;
-  isSeeding: boolean;
-  onSeedDatabase: () => void;
   onLogout: () => void;
 }
 
@@ -67,8 +63,6 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   messagesCount,
   unreadMessagesCount,
   settings,
-  isSeeding,
-  onSeedDatabase,
   onLogout,
 }) => {
   const [imgError, setImgError] = React.useState(false);
@@ -84,17 +78,17 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   const navSections: NavSection[] = [
     {
-      title: 'Workspace',
+      title: 'Portfolio',
       items: [
         { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
         { id: 'projects', label: 'Projects', icon: FolderKanban, count: projectsCount },
-        { id: 'articles', label: 'Tech Journal', icon: BookOpen, count: articlesCount },
-        { id: 'skills', label: 'Technical Stack', icon: Code2, count: skillsCount },
+        { id: 'articles', label: 'Articles', icon: BookOpen, count: articlesCount },
+        { id: 'skills', label: 'Skills', icon: Code2, count: skillsCount },
         { id: 'services', label: 'Services', icon: Layers, count: servicesCount },
       ],
     },
     {
-      title: 'Career & Credentials',
+      title: 'Background',
       items: [
         { id: 'experience', label: 'Experience', icon: Briefcase, count: experienceCount },
         { id: 'education', label: 'Education', icon: GraduationCap, count: educationCount },
@@ -102,17 +96,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       ],
     },
     {
-      title: 'Inbox & System',
+      title: 'Account',
       items: [
         {
           id: 'messages',
-          label: 'Inquiries Inbox',
+          label: 'Messages',
           icon: Mail,
           count: messagesCount,
           badge: unreadMessagesCount,
         },
         { id: 'settings', label: 'Profile & Settings', icon: Settings },
-        { id: 'optimization', label: 'System Health', icon: Zap },
       ],
     },
   ];
@@ -130,14 +123,14 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             <img
               src={profileImgUrl}
               alt={fullName}
-              width={40}
-              height={40}
+              width={38}
+              height={38}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className="w-10 h-10 rounded-xl object-cover border border-[#EAE3E5] shrink-0"
+              className="w-9.5 h-9.5 rounded-xl object-cover border border-[#EAE3E5] shrink-0"
             />
           ) : (
-            <div className="w-10 h-10 rounded-xl bg-[#761A30] flex items-center justify-center text-white font-serif font-black text-lg shrink-0">
+            <div className="w-9.5 h-9.5 rounded-xl bg-[#761A30] flex items-center justify-center text-white font-serif font-black text-base shrink-0">
               {brandInitial}
             </div>
           )}
@@ -147,7 +140,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               {brandFirstName}
             </p>
             <p className="text-[11px] font-medium text-[#71717A] truncate">
-              Admin Console
+              Portfolio Admin
             </p>
           </div>
         </Link>
@@ -217,30 +210,17 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         ))}
       </nav>
 
-      {/* Clean Footer Actions */}
+      {/* Footer Actions */}
       <div className="p-3.5 border-t border-[#EFE9EB] space-y-1.5 bg-[#FAF8F9]">
-        <button
-          type="button"
-          onClick={onSeedDatabase}
-          disabled={isSeeding}
-          className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 text-[#18181B] hover:text-emerald-800 border border-[#EAE3E5] hover:border-emerald-200 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-          title="Synchronize database records"
-        >
-          <span className="flex items-center space-x-2">
-            <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 ${isSeeding ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span>{isSeeding ? 'Syncing DB...' : 'Sync Database'}</span>
-          </span>
-        </button>
-
         <Link
           to="/"
           onClick={closeMobileMenu}
           className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-white hover:bg-[#FAF3F5] text-[#52525B] hover:text-[#761A30] border border-[#EAE3E5] text-xs font-semibold transition-colors"
-          title="Open public portfolio site"
+          title="View public site"
         >
           <span className="flex items-center space-x-2">
             <Globe className="w-3.5 h-3.5 text-[#761A30]" aria-hidden="true" />
-            <span>Public Portfolio</span>
+            <span>View Public Site</span>
           </span>
           <ArrowUpRight className="w-3.5 h-3.5 text-[#A1A1AA]" aria-hidden="true" />
         </Link>

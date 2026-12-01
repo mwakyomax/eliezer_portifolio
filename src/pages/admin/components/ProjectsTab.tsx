@@ -54,18 +54,18 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Header & Quick Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-[#EAE3E5]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#EAE3E5]">
         <div>
           <div className="flex items-baseline space-x-2.5">
             <h2 className="text-lg font-extrabold text-[#18181B] tracking-tight">
-              Published Projects
+              Projects
             </h2>
             <span className="text-xs font-semibold text-[#761A30] tabular-nums">
               {projects.length} total
             </span>
           </div>
           <p className="text-xs text-[#71717A] mt-0.5">
-            Showcase full-stack web applications, networking topologies, and mobile engineering work.
+            Manage published portfolio projects and repository links.
           </p>
         </div>
 
@@ -75,7 +75,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({
           className="inline-flex items-center justify-center space-x-2 px-5 py-2.5 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white font-bold text-xs transition-colors cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Publish Project</span>
+          <span>Add Project</span>
         </button>
       </div>
 

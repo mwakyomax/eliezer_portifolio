@@ -40,11 +40,11 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-[#EAE3E5]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#EAE3E5]">
         <div>
           <div className="flex items-baseline space-x-2.5 flex-wrap">
             <h2 className="text-lg font-extrabold text-[#18181B] tracking-tight">
-              Client Inquiries & Contact Leads
+              Messages
             </h2>
             <span className="text-xs font-semibold text-[#761A30] tabular-nums">
               {messages.length} total
@@ -52,7 +52,7 @@ export const MessagesTab: React.FC<MessagesTabProps> = ({
             </span>
           </div>
           <p className="text-xs text-[#71717A] mt-0.5">
-            Review incoming project proposals, engineering inquiries, and contact form submissions.
+            Messages sent from your portfolio contact form.
           </p>
         </div>
       </div>

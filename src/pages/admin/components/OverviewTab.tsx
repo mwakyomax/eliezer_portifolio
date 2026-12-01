@@ -8,8 +8,6 @@ import {
   Clock,
   Send,
   ArrowRight,
-  RefreshCw,
-  CheckCircle2,
   MapPin,
   Settings
 } from 'lucide-react';
@@ -26,8 +24,6 @@ interface OverviewTabProps {
   onOpenNewProject: () => void;
   onOpenNewExperience: () => void;
   onToggleMessageRead: (id: string, currentRead: boolean) => void;
-  onSeedDatabase: () => void;
-  isSeeding: boolean;
 }
 
 const isMsgRead = (m: Message) => Boolean(m.isRead ?? m.read);
@@ -41,8 +37,6 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
   onNavigateTab,
   onOpenNewProject,
   onToggleMessageRead,
-  onSeedDatabase,
-  isSeeding,
 }) => {
   const [imgError, setImgError] = React.useState(false);
   const profileImgUrl = resolveMediaUrl(settings?.profileImage);
@@ -64,63 +58,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Clean Executive Banner */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#761A30] via-[#5E1426] to-[#420C19] text-white p-6 sm:p-8 border border-[#8A233C]/40 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="flex items-center space-x-4 min-w-0">
-            {profileImgUrl && !imgError ? (
-              <img
-                src={profileImgUrl}
-                alt={fullName}
-                width={64}
-                height={64}
-                referrerPolicy="no-referrer"
-                onError={() => setImgError(true)}
-                className="w-16 h-16 rounded-2xl object-cover border-2 border-white/20 shrink-0 shadow-sm"
-              />
-            ) : (
-              <div className="w-16 h-16 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center font-serif font-black text-2xl shrink-0">
-                {brandInitial}
-              </div>
-            )}
-
-            <div className="space-y-1 min-w-0">
-              <p className="text-xs font-medium text-amber-200/90">
-                Portfolio Control Center
-              </p>
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white truncate">
-                Welcome back, {fullName}
-              </h2>
-              <p className="text-xs sm:text-sm text-white/80 max-w-xl leading-relaxed">
-                {settings?.title || 'Software Developer & Network Specialist'} · Dar es Salaam, Tanzania
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={onOpenNewProject}
-              className="px-4 py-2.5 rounded-full bg-white text-[#761A30] hover:bg-[#FAF3F5] text-xs font-bold transition-colors flex items-center space-x-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>New Project</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigateTab('settings')}
-              className="px-4 py-2.5 rounded-full bg-white/12 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold transition-colors flex items-center space-x-1.5 cursor-pointer whitespace-nowrap"
-            >
-              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Edit Profile</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* 4 Crisp KPI Cards */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Portfolio overview statistics">
+      {/* 4 Summary Cards */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Portfolio summary">
         <button
           type="button"
           onClick={() => onNavigateTab('projects')}
@@ -139,7 +78,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             <div className="flex items-center justify-between text-xs text-[#71717A]">
               <span className="tabular-nums">{featuredProjectsCount} featured</span>
               <span className="text-[#761A30] font-semibold inline-flex items-center">
-                Manage <ArrowRight className="w-3 h-3 ml-1" aria-hidden="true" />
+                Open <ArrowRight className="w-3 h-3 ml-1" aria-hidden="true" />
               </span>
             </div>
           </div>
@@ -151,7 +90,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           className="text-left p-5 rounded-2xl bg-white border border-[#EAE3E5] hover:border-[#761A30]/40 transition-colors cursor-pointer group flex flex-col justify-between"
         >
           <div className="flex items-center justify-between w-full">
-            <span className="text-xs font-semibold text-[#71717A]">Technical Skills</span>
+            <span className="text-xs font-semibold text-[#71717A]">Skills</span>
             <span className="w-8 h-8 rounded-xl bg-[#FAF3F5] text-[#761A30] flex items-center justify-center group-hover:bg-[#761A30] group-hover:text-white transition-colors">
               <Code2 className="w-4 h-4" aria-hidden="true" />
             </span>
@@ -161,9 +100,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               {skills.length}
             </div>
             <div className="flex items-center justify-between text-xs text-[#71717A]">
-              <span className="tabular-nums">{avgProficiency}% avg proficiency</span>
+              <span className="tabular-nums">{avgProficiency}% avg</span>
               <span className="text-[#761A30] font-semibold inline-flex items-center">
-                View Stack <ArrowRight className="w-3 h-3 ml-1" aria-hidden="true" />
+                Open <ArrowRight className="w-3 h-3 ml-1" aria-hidden="true" />
               </span>
             </div>
           </div>
@@ -175,7 +114,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           className="text-left p-5 rounded-2xl bg-white border border-[#EAE3E5] hover:border-[#761A30]/40 transition-colors cursor-pointer group flex flex-col justify-between"
         >
           <div className="flex items-center justify-between w-full">
-            <span className="text-xs font-semibold text-[#71717A]">Career Roles</span>
+            <span className="text-xs font-semibold text-[#71717A]">Experience</span>
             <span className="w-8 h-8 rounded-xl bg-[#FAF3F5] text-[#761A30] flex items-center justify-center group-hover:bg-[#761A30] group-hover:text-white transition-colors">
               <Briefcase className="w-4 h-4" aria-hidden="true" />
             </span>
@@ -185,9 +124,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               {experience.length}
             </div>
             <div className="flex items-center justify-between text-xs text-[#71717A]">
-              <span>Work & Engineering</span>
+              <span>Work history</span>
               <span className="text-[#761A30] font-semibold inline-flex items-center">
-                Timeline <ArrowRight className="w-3 h-3 ml-1" aria-hidden="true" />
+                Open <ArrowRight className="w-3 h-3 ml-1" aria-hidden="true" />
               </span>
             </div>
           </div>
@@ -199,7 +138,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           className="text-left p-5 rounded-2xl bg-white border border-[#EAE3E5] hover:border-[#761A30]/40 transition-colors cursor-pointer group flex flex-col justify-between"
         >
           <div className="flex items-center justify-between w-full">
-            <span className="text-xs font-semibold text-[#71717A]">Inquiries Inbox</span>
+            <span className="text-xs font-semibold text-[#71717A]">Messages</span>
             <span className="w-8 h-8 rounded-xl bg-[#FAF3F5] text-[#761A30] flex items-center justify-center group-hover:bg-[#761A30] group-hover:text-white transition-colors">
               <Mail className="w-4 h-4" aria-hidden="true" />
             </span>
@@ -216,34 +155,29 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
               )}
             </div>
             <div className="flex items-center justify-between text-xs text-[#71717A]">
-              <span>Contact leads</span>
+              <span>Contact inbox</span>
               <span className="text-[#761A30] font-semibold inline-flex items-center">
-                Open Inbox <ArrowRight className="w-3 h-3 ml-1" aria-hidden="true" />
+                Open <ArrowRight className="w-3 h-3 ml-1" aria-hidden="true" />
               </span>
             </div>
           </div>
         </button>
       </section>
 
-      {/* Main Split Grid: Recent Inquiries (8) + Identity & Sync (4) */}
+      {/* Main Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Recent Inquiries List (Flat Hairline Rows — Zero Nested Boxes) */}
+        {/* Recent Messages */}
         <section className="lg:col-span-8 rounded-2xl bg-white border border-[#EAE3E5] overflow-hidden">
           <div className="px-6 py-4 border-b border-[#EFE9EB] flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-bold text-[#18181B]">
-                Recent Inquiries
-              </h3>
-              <p className="text-xs text-[#71717A]">
-                Messages submitted through your portfolio contact form
-              </p>
-            </div>
+            <h2 className="text-sm font-bold text-[#18181B]">
+              Recent Messages
+            </h2>
             <button
               type="button"
               onClick={() => onNavigateTab('messages')}
               className="text-xs font-semibold text-[#761A30] hover:underline inline-flex items-center space-x-1 cursor-pointer"
             >
-              <span>View all ({messages.length})</span>
+              <span>All messages ({messages.length})</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
@@ -251,9 +185,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           {recentMessages.length === 0 ? (
             <div className="py-12 px-6 text-center space-y-2 text-[#71717A]">
               <Mail className="w-8 h-8 mx-auto text-[#C4B8BC]" aria-hidden="true" />
-              <p className="text-sm font-semibold text-[#18181B]">No inquiries yet</p>
+              <p className="text-sm font-semibold text-[#18181B]">No messages yet</p>
               <p className="text-xs max-w-sm mx-auto">
-                Incoming messages from visitors and potential clients will appear here.
+                Messages from your portfolio contact form will appear here.
               </p>
             </div>
           ) : (
@@ -313,10 +247,10 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           )}
         </section>
 
-        {/* Right Profile & System Summary */}
+        {/* Profile Card */}
         <aside className="lg:col-span-4 rounded-2xl bg-white border border-[#EAE3E5] p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-[#EFE9EB]">
-            <h3 className="text-sm font-bold text-[#18181B]">Profile Identity</h3>
+            <h2 className="text-sm font-bold text-[#18181B]">Profile</h2>
             <button
               type="button"
               onClick={() => onNavigateTab('settings')}
@@ -344,9 +278,9 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
             )}
 
             <div className="min-w-0">
-              <h4 className="font-bold text-sm text-[#18181B] truncate">{fullName}</h4>
+              <h3 className="font-bold text-sm text-[#18181B] truncate">{fullName}</h3>
               <p className="text-xs text-[#761A30] font-medium truncate">
-                {settings?.title || 'Software Developer & Networker'}
+                {settings?.title || 'Software Developer & Network Specialist'}
               </p>
               <p className="text-[11px] text-[#71717A] flex items-center space-x-1 mt-0.5 truncate">
                 <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
@@ -357,16 +291,15 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
 
           <dl className="pt-3 border-t border-[#EFE9EB] space-y-2.5 text-xs">
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-[#71717A]">Contact Email</dt>
-              <dd className="font-semibold text-[#18181B] truncate max-w-[170px]">
+              <dt className="text-[#71717A]">Email</dt>
+              <dd className="font-semibold text-[#18181B] truncate max-w-[175px]">
                 {settings?.email || 'Not set'}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-2">
-              <dt className="text-[#71717A]">Database</dt>
-              <dd className="inline-flex items-center space-x-1 font-semibold text-emerald-700">
-                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Synchronized</span>
+              <dt className="text-[#71717A]">Phone</dt>
+              <dd className="font-semibold text-[#18181B] truncate max-w-[175px] tabular-nums">
+                {settings?.phone || 'Not set'}
               </dd>
             </div>
           </dl>
@@ -374,20 +307,20 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
           <div className="pt-2 space-y-2">
             <button
               type="button"
-              onClick={() => onNavigateTab('settings')}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#FAF3F5] text-[#761A30] hover:bg-[#761A30] hover:text-white font-semibold text-xs transition-colors cursor-pointer"
+              onClick={onOpenNewProject}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#761A30] hover:bg-[#5E1426] text-white font-semibold text-xs transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"
             >
-              Update Portrait & Bio
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Add Project</span>
             </button>
 
             <button
               type="button"
-              onClick={onSeedDatabase}
-              disabled={isSeeding}
-              className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#FAF8F9] text-[#52525B] border border-[#E4E4E7] font-semibold text-xs transition-colors flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-50"
+              onClick={() => onNavigateTab('settings')}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#FAF3F5] text-[#761A30] hover:bg-[#761A30] hover:text-white font-semibold text-xs transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#761A30] ${isSeeding ? 'animate-spin' : ''}`} aria-hidden="true" />
-              <span>{isSeeding ? 'Synchronizing...' : 'Sync Database'}</span>
+              <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Update Photo & Bio</span>
             </button>
           </div>
         </aside>

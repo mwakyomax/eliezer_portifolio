@@ -10,8 +10,6 @@ interface AdminHeaderProps {
   unreadMessagesCount: number;
   onSelectTab: (tab: string) => void;
   onOpenNewProject: () => void;
-  isSeeding: boolean;
-  onSeedDatabase: () => void;
   settings: PortfolioSettings | null;
 }
 
@@ -32,18 +30,17 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 
   const getTabTitle = (tab: string) => {
     switch (tab) {
-      case 'dashboard': return { category: 'Console', title: 'Executive Overview' };
-      case 'projects': return { category: 'Workspace', title: 'Projects Management' };
-      case 'articles': return { category: 'Workspace', title: 'Tech Journal & Case Studies' };
-      case 'skills': return { category: 'Workspace', title: 'Technical Stack' };
-      case 'services': return { category: 'Workspace', title: 'Services & Solutions' };
-      case 'experience': return { category: 'Career', title: 'Work Experience' };
-      case 'education': return { category: 'Credentials', title: 'Education & Academics' };
-      case 'certifications': return { category: 'Credentials', title: 'Certifications' };
-      case 'messages': return { category: 'Inbox', title: 'Inquiries Inbox' };
-      case 'settings': return { category: 'System', title: 'Profile & Settings' };
-      case 'optimization': return { category: 'System', title: 'System Health & Optimization' };
-      default: return { category: 'Console', title: 'Dashboard' };
+      case 'dashboard': return { category: 'Portfolio', title: 'Overview' };
+      case 'projects': return { category: 'Portfolio', title: 'Projects' };
+      case 'articles': return { category: 'Portfolio', title: 'Articles' };
+      case 'skills': return { category: 'Portfolio', title: 'Skills' };
+      case 'services': return { category: 'Portfolio', title: 'Services' };
+      case 'experience': return { category: 'Background', title: 'Experience' };
+      case 'education': return { category: 'Background', title: 'Education' };
+      case 'certifications': return { category: 'Background', title: 'Certifications' };
+      case 'messages': return { category: 'Account', title: 'Messages' };
+      case 'settings': return { category: 'Account', title: 'Profile & Settings' };
+      default: return { category: 'Portfolio', title: 'Overview' };
     }
   };
 
@@ -52,8 +49,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   const brandInitial = fullName.trim().charAt(0).toUpperCase() || 'E';
 
   return (
-    <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-[#EFE9EB] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-      {/* Left: Mobile Drawer Trigger + Breadcrumbs */}
+    <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-[#EFE9EB] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
       <div className="flex items-center space-x-3 min-w-0">
         <button
           type="button"
@@ -76,14 +72,13 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         </div>
       </div>
 
-      {/* Right: Concise Actions & Profile Avatar */}
       <div className="flex items-center space-x-2.5 shrink-0">
         <button
           type="button"
           onClick={() => onSelectTab('messages')}
           className="relative p-2.5 rounded-xl text-[#52525B] hover:bg-[#FAF3F5] hover:text-[#761A30] transition-colors cursor-pointer"
-          aria-label={`Inquiries inbox (${unreadMessagesCount} unread)`}
-          title="Inquiries Inbox"
+          aria-label={`Messages (${unreadMessagesCount} unread)`}
+          title="Messages"
         >
           <Bell className="w-4 h-4" />
           {unreadMessagesCount > 0 && (
@@ -116,7 +111,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           type="button"
           onClick={() => onSelectTab('settings')}
           className="flex items-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30]"
-          aria-label="Open profile and settings"
+          aria-label="Profile & Settings"
           title="Profile & Settings"
         >
           {profileImgUrl && !imgError ? (

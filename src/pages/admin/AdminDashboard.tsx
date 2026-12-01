@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, AlertCircle, RefreshCw, X, Trash2 } from 'lucide-react';
+import { CheckCircle2, AlertCircle, X, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePortfolio } from '../../context/PortfolioContext';
 import { processGalleryImage } from '../../utils/imageUtils';
@@ -14,7 +14,7 @@ import {
   fetchServices, createService, updateService, deleteService,
   fetchArticles, createArticle, updateArticle, deleteArticle,
   fetchMessages, toggleMessageRead, deleteMessage,
-  fetchSettings, updateSettings, seedDatabase
+  fetchSettings, updateSettings
 } from '../../services/api';
 import { 
   Project, Skill, Experience, Education, Certification, 
@@ -34,7 +34,6 @@ import { CertificationsTab } from './components/CertificationsTab';
 import { ServicesTab } from './components/ServicesTab';
 import { MessagesTab } from './components/MessagesTab';
 import { SettingsTab } from './components/SettingsTab';
-import { SystemOptimizationTab } from './components/SystemOptimizationTab';
 import { AdminModals } from './components/AdminModals';
 
 export const AdminDashboard: React.FC = () => {
@@ -88,7 +87,6 @@ export const AdminDashboard: React.FC = () => {
   const [tempDescInput, setTempDescInput] = useState<string>('');
   const [tempFeatureInput, setTempFeatureInput] = useState<string>('');
 
-  const [isSeeding, setIsSeeding] = useState<boolean>(false);
   const [confirmDialog, setConfirmDialog] = useState<{
     title: string;
     message: string;
@@ -172,29 +170,6 @@ export const AdminDashboard: React.FC = () => {
       notify('Error loading dashboard records from server.', 'error');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleSeedDatabase = async () => {
-    try {
-      setIsSeeding(true);
-      notify('Populating database with full portfolio dataset...');
-      const res = await seedDatabase();
-      if (res.data.success) {
-        const counts = res.data.counts;
-        const countInfo = counts
-          ? ` (${counts.projects} projects, ${counts.skills} skills, ${counts.experience} experiences)`
-          : '';
-        notify(`Database successfully synchronized!${countInfo}`);
-        await reloadPortfolioData();
-        await loadAllData();
-      } else {
-        notify(res.data.message || 'Failed to sync database', 'error');
-      }
-    } catch (err: any) {
-      notify(err.response?.data?.message || err.message || 'Error seeding database', 'error');
-    } finally {
-      setIsSeeding(false);
     }
   };
 
@@ -955,8 +930,8 @@ export const AdminDashboard: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#FAF8F9] text-[#18181B] flex">
       <SEO 
-        title="Admin Console | Elieza Mwakyoma" 
-        description="Executive administration console for managing portfolio projects, credentials, and client inquiries."
+        title="Portfolio Admin | Elieza Mwakyoma" 
+        description="Portfolio administration for managing projects, experience, credentials, and messages."
         noIndex={true}
         canonicalPath="/admin"
       />
@@ -997,8 +972,6 @@ export const AdminDashboard: React.FC = () => {
           messagesCount={messages.length}
           unreadMessagesCount={unreadMessagesCount}
           settings={settings}
-          isSeeding={isSeeding}
-          onSeedDatabase={handleSeedDatabase}
           onLogout={handleLogout}
         />
       </aside>
@@ -1025,8 +998,6 @@ export const AdminDashboard: React.FC = () => {
               messagesCount={messages.length}
               unreadMessagesCount={unreadMessagesCount}
               settings={settings}
-              isSeeding={isSeeding}
-              onSeedDatabase={handleSeedDatabase}
               onLogout={handleLogout}
             />
           </div>
@@ -1042,8 +1013,6 @@ export const AdminDashboard: React.FC = () => {
           unreadMessagesCount={unreadMessagesCount}
           onSelectTab={setActiveTab}
           onOpenNewProject={handleOpenNewProject}
-          isSeeding={isSeeding}
-          onSeedDatabase={handleSeedDatabase}
           settings={settings}
         />
 
@@ -1060,8 +1029,6 @@ export const AdminDashboard: React.FC = () => {
               onOpenNewProject={handleOpenNewProject}
               onOpenNewExperience={handleOpenNewExperience}
               onToggleMessageRead={handleToggleMessageRead}
-              onSeedDatabase={handleSeedDatabase}
-              isSeeding={isSeeding}
             />
           )}
 
@@ -1147,19 +1114,13 @@ export const AdminDashboard: React.FC = () => {
               profileInputRef={profileImageInputRef}
               isProcessingImage={isProcessingImage}
               imageMeta={imageMeta}
-              notify={notify}
-              onNavigateTab={setActiveTab}
             />
-          )}
-
-          {activeTab === 'optimization' && (
-            <SystemOptimizationTab notify={notify} />
           )}
         </main>
 
         {/* Footer */}
         <footer className="w-full py-6 text-center text-xs text-[#71717A] border-t border-[#F1EBEB] mt-auto">
-          <p>© {new Date().getFullYear()} Elieza Mwakyoma. Executive Admin Console • St. Joseph University in Tanzania.</p>
+          <p>© {new Date().getFullYear()} Elieza Mwakyoma · Portfolio Admin</p>
         </footer>
       </div>
 

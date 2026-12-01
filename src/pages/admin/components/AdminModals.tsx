@@ -147,7 +147,7 @@ export const AdminModals: React.FC<AdminModalsProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#18181B]">Short Description / Executive Summary *</label>
+              <label className="text-xs font-bold text-[#18181B]">Summary *</label>
               <textarea
                 rows={3}
                 required

@@ -29,18 +29,18 @@ export const SkillsTab: React.FC<SkillsTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Top Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-[#EAE3E5]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#EAE3E5]">
         <div>
           <div className="flex items-baseline space-x-2.5">
             <h2 className="text-lg font-extrabold text-[#18181B] tracking-tight">
-              Technical Skills & Proficiencies
+              Skills
             </h2>
             <span className="text-xs font-semibold text-[#761A30] tabular-nums">
               {skills.length} total
             </span>
           </div>
           <p className="text-xs text-[#71717A] mt-0.5">
-            Maintain competencies across programming languages, backend systems, databases, and network infrastructure.
+            Add or update technical skills and proficiency levels.
           </p>
         </div>
 

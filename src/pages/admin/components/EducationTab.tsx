@@ -18,18 +18,18 @@ export const EducationTab: React.FC<EducationTabProps> = ({
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-[#EAE3E5]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 sm:p-6 rounded-2xl border border-[#EAE3E5]">
         <div>
           <div className="flex items-baseline space-x-2.5">
             <h2 className="text-lg font-extrabold text-[#18181B] tracking-tight">
-              Academic Education & Degrees
+              Education
             </h2>
             <span className="text-xs font-semibold text-[#761A30] tabular-nums">
               {education.length} records
             </span>
           </div>
           <p className="text-xs text-[#71717A] mt-0.5">
-            Display university degrees, specialized coursework, honors, and academic achievements.
+            Degrees, institutions, and academic honors.
           </p>
         </div>
 
