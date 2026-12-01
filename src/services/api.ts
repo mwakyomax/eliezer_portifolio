@@ -65,8 +65,15 @@ export interface PortfolioBootstrapData {
   categories: PortfolioCategory[];
 }
 
-export const fetchPortfolioBootstrap = () =>
-  api.get<{ success: boolean; data: PortfolioBootstrapData }>('/portfolio');
+export const fetchPortfolioBootstrap = (bypassCache = false) =>
+  api.get<{ success: boolean; cached?: boolean; data: PortfolioBootstrapData }>('/portfolio', {
+    ...(bypassCache
+      ? {
+          params: { fresh: 1, _t: Date.now() },
+          headers: { 'Cache-Control': 'no-cache' },
+        }
+      : {}),
+  });
 
 // Auth
 export const loginAdmin = (data: { email: string; password: string }) => api.post('/auth/login', data);

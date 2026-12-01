@@ -4,8 +4,9 @@ import { SEO } from '../components/SEO';
 import { Navbar } from '../components/Navbar';
 import { Hero } from '../components/Hero';
 import { Toast } from '../components/Toast';
+import { LazySection } from '../components/LazySection';
 
-// Lazy-load below-the-fold sections to minimize initial JS parse & speed up FCP/LCP
+// Viewport-triggered lazy-loaded below-the-fold sections (chunks only fetch when scrolled near)
 const PopularCategory = lazy(() => import('../components/PopularCategory').then(m => ({ default: m.PopularCategory })));
 const SpecialOffers = lazy(() => import('../components/SpecialOffers').then(m => ({ default: m.SpecialOffers })));
 const FeaturedItems = lazy(() => import('../components/FeaturedItems').then(m => ({ default: m.FeaturedItems })));
@@ -19,12 +20,6 @@ const SearchModal = lazy(() => import('../components/SearchModal').then(m => ({ 
 const BlogModal = lazy(() => import('../components/BlogModal').then(m => ({ default: m.BlogModal })));
 const SpecialOffersModal = lazy(() => import('../components/SpecialOffersModal').then(m => ({ default: m.SpecialOffersModal })));
 const ContactModal = lazy(() => import('../components/ContactModal').then(m => ({ default: m.ContactModal })));
-
-const SectionFallback = () => (
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" aria-hidden="true">
-    <div className="h-40 rounded-3xl bg-[#FAF8F8] border border-[#F1EBEB] animate-pulse" />
-  </div>
-);
 
 export const Home: React.FC = () => {
   const {
@@ -57,34 +52,34 @@ export const Home: React.FC = () => {
 
       <div className="flex-1 flex flex-col min-w-0">
         <main id="main-content" className="flex-1">
-          {/* 1. Above-the-fold Hero */}
+          {/* 1. Above-the-fold Hero (eagerly rendered for instant LCP) */}
           <Hero />
 
-          {/* 2-6. Below-the-fold Sections (code-split + content-visibility: auto) */}
-          <Suspense fallback={<SectionFallback />}>
-            <div className="cv-auto">
-              <PopularCategory />
-            </div>
-            <div className="cv-auto">
-              <SpecialOffers />
-            </div>
-            <div className="cv-auto">
-              <FeaturedItems />
-            </div>
-            <div className="cv-auto">
-              <TechnicalStack />
-            </div>
-            <div className="cv-auto">
-              <BlogSection />
-            </div>
-          </Suspense>
+          {/* 2-6. Below-the-fold Sections (true viewport lazy loading + isolated Suspense) */}
+          <LazySection sectionId="popular-domains" minHeight="240px">
+            <PopularCategory />
+          </LazySection>
+
+          <LazySection minHeight="200px">
+            <SpecialOffers />
+          </LazySection>
+
+          <LazySection sectionId="featured-projects" minHeight="320px">
+            <FeaturedItems />
+          </LazySection>
+
+          <LazySection sectionId="technical-skills" minHeight="340px">
+            <TechnicalStack />
+          </LazySection>
+
+          <LazySection sectionId="tech-journal" minHeight="260px">
+            <BlogSection />
+          </LazySection>
         </main>
 
-        <Suspense fallback={null}>
-          <div className="cv-auto">
-            <Footer />
-          </div>
-        </Suspense>
+        <LazySection minHeight="240px" rootMargin="450px 0px">
+          <Footer />
+        </LazySection>
       </div>
 
       {/* Interactive Modals (Fetched & mounted strictly on demand) */}

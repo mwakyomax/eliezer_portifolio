@@ -13,6 +13,7 @@ import {
 import {
   sendMessage as sendApiMessage,
   fetchPortfolioBootstrap,
+  PortfolioBootstrapData,
   fetchSettings,
   fetchProjects,
   fetchSkills,
@@ -48,7 +49,15 @@ const EMPTY_SETTINGS: PortfolioSettings = {
   },
 };
 
+const BOOTSTRAP_CACHE_KEY = 'elieza_portfolio_bootstrap_v1';
+const DIRTY_FLAG_KEY = 'elieza_portfolio_dirty_at';
+const CLIENT_SWR_FRESH_MS = 15_000;
 const FOCUS_REFRESH_COOLDOWN_MS = 20_000;
+
+interface BootstrapCacheRecord {
+  timestamp: number;
+  data: Partial<PortfolioBootstrapData>;
+}
 
 interface PortfolioContextType {
   settings: PortfolioSettings;
@@ -123,6 +132,21 @@ const readCachedArray = <T,>(key: string): T[] => {
   return [];
 };
 
+const readBootstrapCache = (): BootstrapCacheRecord | null => {
+  try {
+    const raw = localStorage.getItem(BOOTSTRAP_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.data) {
+        return parsed as BootstrapCacheRecord;
+      }
+    }
+  } catch {
+    // ignore corrupted cache
+  }
+  return null;
+};
+
 const writeCache = (key: string, value: unknown) => {
   try {
     localStorage.setItem(key, JSON.stringify(value));
@@ -131,10 +155,43 @@ const writeCache = (key: string, value: unknown) => {
   }
 };
 
+const markCacheDirty = () => {
+  try {
+    localStorage.setItem(DIRTY_FLAG_KEY, String(Date.now()));
+  } catch {
+    // ignore
+  }
+};
+
+const isCacheDirty = (): boolean => {
+  try {
+    const raw = localStorage.getItem(DIRTY_FLAG_KEY);
+    if (!raw) return false;
+    const dirtyAt = Number(raw);
+    return Number.isFinite(dirtyAt) && Date.now() - dirtyAt < 30_000;
+  } catch {
+    return false;
+  }
+};
+
+const clearCacheDirty = () => {
+  try {
+    localStorage.removeItem(DIRTY_FLAG_KEY);
+  } catch {
+    // ignore
+  }
+};
+
 export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const initialBootstrapRef = useRef<BootstrapCacheRecord | null>(readBootstrapCache());
+  const hasWarmCache = Boolean(initialBootstrapRef.current?.data);
+
+  const [isLoading, setIsLoading] = useState<boolean>(() => !hasWarmCache);
 
   const [settings, setSettings] = useState<PortfolioSettings>(() => {
+    if (initialBootstrapRef.current?.data?.settings) {
+      return { ...EMPTY_SETTINGS, ...initialBootstrapRef.current.data.settings };
+    }
     try {
       const cached = localStorage.getItem('elieza_portfolio_settings');
       if (cached) {
@@ -146,81 +203,132 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return EMPTY_SETTINGS;
   });
 
-  const [projects, setProjectsState] = useState<Project[]>(() => readCachedArray<Project>('elieza_portfolio_projects'));
-  const [skills, setSkillsState] = useState<Skill[]>(() => readCachedArray<Skill>('elieza_portfolio_skills'));
-  const [experiences, setExperiencesState] = useState<Experience[]>(() => readCachedArray<Experience>('elieza_portfolio_experience'));
-  const [educations, setEducationsState] = useState<Education[]>(() => readCachedArray<Education>('elieza_portfolio_education'));
-  const [certifications, setCertificationsState] = useState<Certification[]>(() => readCachedArray<Certification>('elieza_portfolio_certifications'));
-  const [services, setServicesState] = useState<Service[]>(() => readCachedArray<Service>('elieza_portfolio_services'));
-  const [articles, setArticlesState] = useState<BlogArticle[]>(() => readCachedArray<BlogArticle>('elieza_portfolio_articles'));
-  const [categories, setCategoriesState] = useState<PortfolioCategory[]>(() => readCachedArray<PortfolioCategory>('elieza_portfolio_categories'));
+  const [projects, setProjectsState] = useState<Project[]>(() =>
+    Array.isArray(initialBootstrapRef.current?.data?.projects)
+      ? initialBootstrapRef.current!.data.projects!
+      : readCachedArray<Project>('elieza_portfolio_projects')
+  );
+  const [skills, setSkillsState] = useState<Skill[]>(() =>
+    Array.isArray(initialBootstrapRef.current?.data?.skills)
+      ? initialBootstrapRef.current!.data.skills!
+      : readCachedArray<Skill>('elieza_portfolio_skills')
+  );
+  const [experiences, setExperiencesState] = useState<Experience[]>(() =>
+    Array.isArray(initialBootstrapRef.current?.data?.experience)
+      ? initialBootstrapRef.current!.data.experience!
+      : readCachedArray<Experience>('elieza_portfolio_experience')
+  );
+  const [educations, setEducationsState] = useState<Education[]>(() =>
+    Array.isArray(initialBootstrapRef.current?.data?.education)
+      ? initialBootstrapRef.current!.data.education!
+      : readCachedArray<Education>('elieza_portfolio_education')
+  );
+  const [certifications, setCertificationsState] = useState<Certification[]>(() =>
+    Array.isArray(initialBootstrapRef.current?.data?.certifications)
+      ? initialBootstrapRef.current!.data.certifications!
+      : readCachedArray<Certification>('elieza_portfolio_certifications')
+  );
+  const [services, setServicesState] = useState<Service[]>(() =>
+    Array.isArray(initialBootstrapRef.current?.data?.services)
+      ? initialBootstrapRef.current!.data.services!
+      : readCachedArray<Service>('elieza_portfolio_services')
+  );
+  const [articles, setArticlesState] = useState<BlogArticle[]>(() =>
+    Array.isArray(initialBootstrapRef.current?.data?.articles)
+      ? initialBootstrapRef.current!.data.articles!
+      : readCachedArray<BlogArticle>('elieza_portfolio_articles')
+  );
+  const [categories, setCategoriesState] = useState<PortfolioCategory[]>(() =>
+    Array.isArray(initialBootstrapRef.current?.data?.categories)
+      ? initialBootstrapRef.current!.data.categories!
+      : readCachedArray<PortfolioCategory>('elieza_portfolio_categories')
+  );
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const inflightRef = useRef<Promise<void> | null>(null);
-  const lastFetchedAtRef = useRef<number>(0);
+  const lastFetchedAtRef = useRef<number>(initialBootstrapRef.current?.timestamp || 0);
+
+  const updateBootstrapField = useCallback((patch: Partial<PortfolioBootstrapData>) => {
+    const existing = readBootstrapCache();
+    writeCache(BOOTSTRAP_CACHE_KEY, {
+      timestamp: existing?.timestamp || Date.now(),
+      data: {
+        ...(existing?.data || {}),
+        ...patch,
+      },
+    });
+  }, []);
 
   const setArticles = useCallback((updater: BlogArticle[] | ((prev: BlogArticle[]) => BlogArticle[])) => {
     setArticlesState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       writeCache('elieza_portfolio_articles', next);
+      updateBootstrapField({ articles: next });
       return next;
     });
-  }, []);
+  }, [updateBootstrapField]);
 
   const setProjects = useCallback((updater: Project[] | ((prev: Project[]) => Project[])) => {
     setProjectsState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       writeCache('elieza_portfolio_projects', next);
+      updateBootstrapField({ projects: next });
       return next;
     });
-  }, []);
+  }, [updateBootstrapField]);
 
   const setSkills = useCallback((updater: Skill[] | ((prev: Skill[]) => Skill[])) => {
     setSkillsState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       writeCache('elieza_portfolio_skills', next);
+      updateBootstrapField({ skills: next });
       return next;
     });
-  }, []);
+  }, [updateBootstrapField]);
 
   const setExperiences = useCallback((updater: Experience[] | ((prev: Experience[]) => Experience[])) => {
     setExperiencesState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       writeCache('elieza_portfolio_experience', next);
+      updateBootstrapField({ experience: next });
       return next;
     });
-  }, []);
+  }, [updateBootstrapField]);
 
   const setEducations = useCallback((updater: Education[] | ((prev: Education[]) => Education[])) => {
     setEducationsState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       writeCache('elieza_portfolio_education', next);
+      updateBootstrapField({ education: next });
       return next;
     });
-  }, []);
+  }, [updateBootstrapField]);
 
   const setCertifications = useCallback((updater: Certification[] | ((prev: Certification[]) => Certification[])) => {
     setCertificationsState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       writeCache('elieza_portfolio_certifications', next);
+      updateBootstrapField({ certifications: next });
       return next;
     });
-  }, []);
+  }, [updateBootstrapField]);
 
   const setServices = useCallback((updater: Service[] | ((prev: Service[]) => Service[])) => {
     setServicesState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
       writeCache('elieza_portfolio_services', next);
+      updateBootstrapField({ services: next });
       return next;
     });
-  }, []);
+  }, [updateBootstrapField]);
 
   const setCategories = useCallback((next: PortfolioCategory[]) => {
     setCategoriesState(next);
     writeCache('elieza_portfolio_categories', next);
-  }, []);
+    updateBootstrapField({ categories: next });
+  }, [updateBootstrapField]);
 
   const applySettingsPayload = useCallback((incoming: Partial<PortfolioSettings>) => {
     setSettings((prev) => {
@@ -231,23 +339,27 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         profileImage: incoming.profileImage !== undefined ? incoming.profileImage : (prev?.profileImage || ''),
       };
       writeCache('elieza_portfolio_settings', merged);
+      updateBootstrapField({ settings: merged });
       return merged;
     });
-  }, []);
+  }, [updateBootstrapField]);
 
   const loadLive = useCallback(async (force = false) => {
     if (inflightRef.current) {
       return inflightRef.current;
     }
 
-    if (!force && lastFetchedAtRef.current > 0 && Date.now() - lastFetchedAtRef.current < FOCUS_REFRESH_COOLDOWN_MS) {
+    const dirty = isCacheDirty();
+    if (!force && !dirty && lastFetchedAtRef.current > 0 && Date.now() - lastFetchedAtRef.current < FOCUS_REFRESH_COOLDOWN_MS) {
       return;
     }
 
+    const bypassHttpCache = force || dirty;
+
     const run = (async () => {
       try {
-        // Primary fast-path: single consolidated HTTP bootstrap request
-        const bootstrapRes = await fetchPortfolioBootstrap().catch(() => null);
+        // Primary fast-path: single consolidated HTTP bootstrap request (with HTTP Cache + ETag + Server RAM Cache)
+        const bootstrapRes = await fetchPortfolioBootstrap(bypassHttpCache).catch(() => null);
         if (bootstrapRes?.data?.success && bootstrapRes.data.data) {
           const payload = bootstrapRes.data.data;
           if (Array.isArray(payload.projects)) setProjects(payload.projects);
@@ -259,7 +371,11 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           if (Array.isArray(payload.articles)) setArticles(payload.articles);
           if (Array.isArray(payload.categories)) setCategories(payload.categories);
           if (payload.settings) applySettingsPayload(payload.settings);
-          lastFetchedAtRef.current = Date.now();
+
+          const now = Date.now();
+          lastFetchedAtRef.current = now;
+          writeCache(BOOTSTRAP_CACHE_KEY, { timestamp: now, data: payload });
+          clearCacheDirty();
           return;
         }
 
@@ -299,9 +415,31 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [applySettingsPayload, setArticles, setCategories, setCertifications, setEducations, setExperiences, setProjects, setServices, setSkills]);
 
   useEffect(() => {
-    loadLive(true);
+    const cached = initialBootstrapRef.current;
+    const isFresh = cached && Date.now() - cached.timestamp < CLIENT_SWR_FRESH_MS && !isCacheDirty();
+    if (!isFresh) {
+      // Stale-While-Revalidate: cached state renders immediately while background sync refreshes
+      loadLive(isCacheDirty());
+    }
 
     const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === BOOTSTRAP_CACHE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue) as BootstrapCacheRecord;
+          if (parsed?.data) {
+            if (Array.isArray(parsed.data.projects)) setProjectsState(parsed.data.projects);
+            if (Array.isArray(parsed.data.skills)) setSkillsState(parsed.data.skills);
+            if (Array.isArray(parsed.data.experience)) setExperiencesState(parsed.data.experience);
+            if (Array.isArray(parsed.data.education)) setEducationsState(parsed.data.education);
+            if (Array.isArray(parsed.data.certifications)) setCertificationsState(parsed.data.certifications);
+            if (Array.isArray(parsed.data.services)) setServicesState(parsed.data.services);
+            if (Array.isArray(parsed.data.articles)) setArticlesState(parsed.data.articles);
+            if (Array.isArray(parsed.data.categories)) setCategoriesState(parsed.data.categories);
+            if (parsed.data.settings) setSettings({ ...EMPTY_SETTINGS, ...parsed.data.settings });
+          }
+        } catch {}
+        return;
+      }
       if (e.key === 'elieza_portfolio_projects' && e.newValue) {
         try { setProjectsState(JSON.parse(e.newValue)); } catch {}
       }
@@ -341,14 +479,17 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [loadLive]);
 
   const updateSettingsState = useCallback((newSettings: Partial<PortfolioSettings>) => {
+    markCacheDirty();
     setSettings((prev) => {
       const merged = { ...prev, ...newSettings };
       writeCache('elieza_portfolio_settings', merged);
+      updateBootstrapField({ settings: merged });
       return merged;
     });
-  }, []);
+  }, [updateBootstrapField]);
 
   const reloadPortfolioData = useCallback(async () => {
+    markCacheDirty();
     await loadLive(true);
   }, [loadLive]);
 

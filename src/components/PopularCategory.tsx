@@ -41,6 +41,7 @@ export const PopularCategory: React.FC = () => {
   };
 
   const handleCategoryClick = (slug: string) => {
+    window.dispatchEvent(new CustomEvent('portfolio:reveal-section', { detail: { id: 'featured-projects' } }));
     setSelectedCategory(selectedCategory === slug ? 'All' : slug);
     const target = document.getElementById('featured-projects');
     if (target) {

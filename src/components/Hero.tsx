@@ -19,6 +19,7 @@ export const Hero: React.FC = () => {
   }, [settings?.profileImage, imgError]);
 
   const scrollToProjects = () => {
+    window.dispatchEvent(new CustomEvent('portfolio:reveal-section', { detail: { id: 'featured-projects' } }));
     const target = document.getElementById('featured-projects');
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' });

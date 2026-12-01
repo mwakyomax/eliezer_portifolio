@@ -27,6 +27,7 @@ import fs from "fs";
 import { errorHandler } from "./server/middleware/errorMiddleware.js";
 import uploadRoutes from "./server/routes/uploadRoutes.js";
 import { getPortfolioBootstrap } from "./server/controllers/portfolioController.js";
+import { invalidatePortfolioCache } from "./server/utils/portfolioCache.js";
 
 dotenv.config({ path: path.resolve(process.cwd(), ".env"), override: true });
 
@@ -85,14 +86,27 @@ async function startServer() {
         '/api/categories',
       ];
       const isPublicCacheable = publicCachePaths.some((p) => req.path.startsWith(p));
-      if (req.path.startsWith('/api/settings') || req.path.startsWith('/api/portfolio') || req.path.startsWith('/api/system/health') || req.path.startsWith('/api/messages') || req.path.startsWith('/api/auth')) {
+      if (req.path.startsWith('/api/settings') || req.path.startsWith('/api/system/health') || req.path.startsWith('/api/messages') || req.path.startsWith('/api/auth')) {
         res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      } else if (req.path === '/api/portfolio') {
+        res.set('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
       } else if (isPublicCacheable) {
-        res.set('Cache-Control', 'no-cache');
+        res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
       }
     } else {
       // Mutations should invalidate caches
       res.set('Cache-Control', 'no-store');
+      if (
+        req.path.startsWith('/api/') &&
+        !req.path.startsWith('/api/auth') &&
+        !req.path.startsWith('/api/messages')
+      ) {
+        res.on('finish', () => {
+          if (res.statusCode < 400) {
+            invalidatePortfolioCache();
+          }
+        });
+      }
     }
     next();
   });

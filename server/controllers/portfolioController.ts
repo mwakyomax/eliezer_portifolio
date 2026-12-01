@@ -11,9 +11,33 @@ import Category from '../models/Category.js';
 import PortfolioSettings from '../models/PortfolioSettings.js';
 import { memoryStore } from '../data/store.js';
 import { stripMetaFields, toPlainObject } from '../utils/dbSync.js';
+import { getCachedPortfolio, setCachedPortfolio } from '../utils/portfolioCache.js';
 
 export const getPortfolioBootstrap = async (req: Request, res: Response) => {
   try {
+    const bypassCache = req.query.fresh === '1' || req.headers['x-bypass-cache'] === '1';
+
+    if (!bypassCache) {
+      const cached = getCachedPortfolio();
+      if (cached) {
+        res.set('ETag', cached.etag);
+        res.set('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+        res.set('X-Cache', 'HIT');
+
+        if (req.headers['if-none-match'] === cached.etag) {
+          return res.status(304).end();
+        }
+
+        return res.json({
+          success: true,
+          cached: true,
+          data: cached.data,
+        });
+      }
+    }
+
+    let payload: any;
+
     if (mongoose.connection.readyState === 1) {
       const [
         projects,
@@ -51,25 +75,19 @@ export const getPortfolioBootstrap = async (req: Request, res: Response) => {
         };
       }
 
-      return res.json({
-        success: true,
-        data: {
-          projects,
-          skills,
-          experience,
-          education,
-          certifications,
-          services,
-          articles,
-          categories,
-          settings: settings || memoryStore.settings,
-        },
-      });
-    }
-
-    return res.json({
-      success: true,
-      data: {
+      payload = {
+        projects,
+        skills,
+        experience,
+        education,
+        certifications,
+        services,
+        articles,
+        categories,
+        settings: settings || memoryStore.settings,
+      };
+    } else {
+      payload = {
         projects: memoryStore.projects || [],
         skills: memoryStore.skills || [],
         experience: memoryStore.experience || [],
@@ -79,7 +97,22 @@ export const getPortfolioBootstrap = async (req: Request, res: Response) => {
         articles: (memoryStore as any).articles || [],
         categories: (memoryStore as any).categories || [],
         settings: memoryStore.settings || {},
-      },
+      };
+    }
+
+    const stored = setCachedPortfolio(payload);
+    res.set('ETag', stored.etag);
+    res.set('Cache-Control', bypassCache ? 'no-cache' : 'public, max-age=15, stale-while-revalidate=60');
+    res.set('X-Cache', 'MISS');
+
+    if (!bypassCache && req.headers['if-none-match'] === stored.etag) {
+      return res.status(304).end();
+    }
+
+    return res.json({
+      success: true,
+      cached: false,
+      data: payload,
     });
   } catch (error: any) {
     return res.status(500).json({ success: false, message: error.message });
