@@ -1,9 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Menu, Globe, ArrowUpRight, Shield, CheckCircle2, 
-  RefreshCw, Plus, Sparkles, Bell
-} from 'lucide-react';
+import { Menu, ArrowUpRight, Plus, Bell } from 'lucide-react';
 import { PortfolioSettings } from '../../../types';
 import { resolveMediaUrl } from '../../../utils/imageUtils';
 
@@ -24,8 +21,6 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   unreadMessagesCount,
   onSelectTab,
   onOpenNewProject,
-  isSeeding,
-  onSeedDatabase,
   settings,
 }) => {
   const [imgError, setImgError] = React.useState(false);
@@ -45,110 +40,98 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
       case 'experience': return { category: 'Career', title: 'Work Experience' };
       case 'education': return { category: 'Credentials', title: 'Education & Academics' };
       case 'certifications': return { category: 'Credentials', title: 'Certifications' };
-      case 'messages': return { category: 'Communications', title: 'Inquiries Inbox' };
+      case 'messages': return { category: 'Inbox', title: 'Inquiries Inbox' };
       case 'settings': return { category: 'System', title: 'Profile & Settings' };
-      case 'optimization': return { category: 'System', title: 'System Optimization & Health' };
+      case 'optimization': return { category: 'System', title: 'System Health & Optimization' };
       default: return { category: 'Console', title: 'Dashboard' };
     }
   };
 
   const { category, title } = getTabTitle(activeTab);
+  const fullName = settings?.fullName || 'Elieza Mwakyoma';
+  const brandInitial = fullName.trim().charAt(0).toUpperCase() || 'E';
 
   return (
-    <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-[#F1EBEB] px-4 sm:px-8 py-3 flex items-center justify-between shadow-2xs">
-      {/* Left: Mobile Toggle & Breadcrumbs */}
-      <div className="flex items-center space-x-3">
+    <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-[#EFE9EB] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      {/* Left: Mobile Drawer Trigger + Breadcrumbs */}
+      <div className="flex items-center space-x-3 min-w-0">
         <button
+          type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 rounded-xl bg-[#FAF3F5] text-[#761A30] hover:bg-[#761A30] hover:text-white transition-colors"
+          className="lg:hidden p-2 rounded-xl bg-[#FAF3F5] text-[#761A30] hover:bg-[#761A30] hover:text-white transition-colors cursor-pointer shrink-0"
           aria-label="Open Navigation Menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className="flex flex-col">
-          <div className="flex items-center space-x-2 text-[11px] font-bold text-[#71717A]">
+        <div className="min-w-0">
+          <div className="flex items-center space-x-1.5 text-[11px] font-medium text-[#71717A] whitespace-nowrap">
             <span>Admin</span>
-            <span>/</span>
-            <span className="text-[#761A30]">{category}</span>
+            <span aria-hidden="true">/</span>
+            <span className="text-[#761A30] font-semibold">{category}</span>
           </div>
-          <h1 className="text-base sm:text-lg font-black text-[#18181B] tracking-tight">
+          <h1 className="text-base sm:text-lg font-extrabold text-[#18181B] tracking-tight truncate">
             {title}
           </h1>
         </div>
       </div>
 
-      {/* Right: Status, Quick Actions & User Avatar */}
-      <div className="flex items-center space-x-2.5 sm:space-x-3">
-        {/* System Online Badge */}
-        <div className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-[11px]">Database Active</span>
-        </div>
-
-        {/* Quick Add Project Button */}
-        {activeTab === 'projects' ? (
-          <button
-            onClick={onOpenNewProject}
-            className="flex items-center space-x-1.5 px-4 py-2 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Publish Project</span>
-            <span className="sm:hidden">Add</span>
-          </button>
-        ) : (
-          <button
-            onClick={onSeedDatabase}
-            disabled={isSeeding}
-            className="hidden md:flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-50 text-[#52525B] border border-[#E4E4E7] text-xs font-bold transition-all shadow-2xs disabled:opacity-50"
-            title="Synchronize database with default portfolio data"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-[#761A30] ${isSeeding ? 'animate-spin' : ''}`} />
-            <span>{isSeeding ? 'Syncing...' : 'Sync Data'}</span>
-          </button>
-        )}
-
-        {/* Inquiries Notification Pill */}
+      {/* Right: Concise Actions & Profile Avatar */}
+      <div className="flex items-center space-x-2.5 shrink-0">
         <button
+          type="button"
           onClick={() => onSelectTab('messages')}
-          className="relative p-2 rounded-2xl bg-[#FAF3F5] hover:bg-[#F4ECEE] text-[#761A30] transition-colors"
-          title="Inquiries Messages"
+          className="relative p-2.5 rounded-xl text-[#52525B] hover:bg-[#FAF3F5] hover:text-[#761A30] transition-colors cursor-pointer"
+          aria-label={`Inquiries inbox (${unreadMessagesCount} unread)`}
+          title="Inquiries Inbox"
         >
           <Bell className="w-4 h-4" />
           {unreadMessagesCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#761A30] text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white">
+            <span className="absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#761A30] text-white text-[10px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
               {unreadMessagesCount}
             </span>
           )}
         </button>
 
-        {/* Public Site Button */}
-        <Link
-          to="/"
-          className="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#FAF3F5] text-[#52525B] hover:text-[#761A30] border border-[#E4E4E7] text-xs font-bold transition-all shadow-2xs"
-          title="Return to public portfolio site"
-        >
-          <span>Live Site</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </Link>
+        {activeTab === 'projects' ? (
+          <button
+            type="button"
+            onClick={onOpenNewProject}
+            className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full bg-[#761A30] hover:bg-[#5E1426] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>New Project</span>
+          </button>
+        ) : (
+          <Link
+            to="/"
+            className="hidden sm:inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-[#FAF3F5] text-[#52525B] hover:text-[#761A30] border border-[#E4E4E7] text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+          >
+            <span>Live Site</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
+        )}
 
-        {/* User Mini Avatar */}
         <button
+          type="button"
           onClick={() => onSelectTab('settings')}
-          className="flex items-center pl-1 cursor-pointer group"
-          title="Portfolio Settings"
+          className="flex items-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#761A30]"
+          aria-label="Open profile and settings"
+          title="Profile & Settings"
         >
           {profileImgUrl && !imgError ? (
             <img
               src={profileImgUrl}
-              alt="Admin avatar"
+              alt={fullName}
+              width={34}
+              height={34}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
-              className="w-8 h-8 rounded-full object-cover border-2 border-[#761A30]/30 group-hover:border-[#761A30] transition-colors"
+              className="w-8.5 h-8.5 rounded-full object-cover border border-[#EAE3E5] hover:border-[#761A30] transition-colors"
             />
           ) : (
-            <div className="w-8 h-8 rounded-full bg-[#761A30] text-white flex items-center justify-center font-black text-xs">
-              E
+            <div className="w-8.5 h-8.5 rounded-full bg-[#761A30] text-white flex items-center justify-center font-bold text-xs">
+              {brandInitial}
             </div>
           )}
         </button>

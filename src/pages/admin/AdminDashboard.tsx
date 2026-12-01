@@ -919,31 +919,54 @@ export const AdminDashboard: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FBF9FA] flex flex-col items-center justify-center p-6 space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-[#761A30] text-white flex items-center justify-center shadow-lg animate-pulse">
-          <span className="font-serif font-black text-2xl">E</span>
-        </div>
-        <div className="flex items-center space-x-2 text-xs font-bold text-[#71717A]">
-          <RefreshCw className="w-4 h-4 text-[#761A30] animate-spin" />
-          <span>Synchronizing Admin Console...</span>
+      <div className="min-h-screen bg-[#FAF8F9] flex">
+        <aside className="hidden lg:flex w-[264px] bg-white border-r border-[#EFE9EB] p-5 flex-col space-y-4">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 rounded-xl bg-[#F4ECEE] animate-pulse" />
+            <div className="space-y-1.5 flex-1">
+              <div className="h-3.5 w-20 bg-[#F4ECEE] rounded animate-pulse" />
+              <div className="h-2.5 w-24 bg-[#FAF3F5] rounded animate-pulse" />
+            </div>
+          </div>
+          <div className="space-y-2 pt-4">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="h-9 rounded-xl bg-[#FAF8F9] animate-pulse" />
+            ))}
+          </div>
+        </aside>
+        <div className="flex-1 flex flex-col">
+          <div className="h-16 bg-white border-b border-[#EFE9EB] px-6 flex items-center justify-between">
+            <div className="h-5 w-40 bg-[#F4ECEE] rounded animate-pulse" />
+            <div className="h-8 w-24 bg-[#FAF3F5] rounded-full animate-pulse" />
+          </div>
+          <div className="p-6 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+            <div className="h-32 rounded-2xl bg-[#761A30]/15 animate-pulse" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="h-28 rounded-2xl bg-white border border-[#EAE3E5] animate-pulse" />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FBF9FA] text-[#18181B] flex font-sans">
+    <div className="min-h-screen bg-[#FAF8F9] text-[#18181B] flex">
       <SEO 
-        title="Admin Console • Elieza Mwakyoma" 
+        title="Admin Console | Elieza Mwakyoma" 
         description="Executive administration console for managing portfolio projects, credentials, and client inquiries."
+        noIndex={true}
+        canonicalPath="/admin"
       />
 
       {/* Floating Status Notification Toast */}
       {statusMsg && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-4 duration-300">
-          <div className={`px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-3 text-xs font-bold border ${
+        <div role="status" aria-live="polite" className="fixed bottom-6 right-6 z-50 animate-toast-in">
+          <div className={`px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-3 text-xs font-semibold border ${
             statusType === 'success'
-              ? 'bg-slate-900 text-white border-slate-800'
+              ? 'bg-[#18181B] text-white border-white/10'
               : 'bg-rose-950 text-white border-rose-900'
           }`}>
             {statusType === 'success' ? (
@@ -952,7 +975,7 @@ export const AdminDashboard: React.FC = () => {
               <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
             )}
             <span>{statusMsg}</span>
-            <button onClick={() => setStatusMsg('')} className="text-white/60 hover:text-white ml-1">
+            <button type="button" onClick={() => setStatusMsg('')} className="text-white/60 hover:text-white ml-1 cursor-pointer" aria-label="Dismiss notification">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -960,7 +983,7 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* Left Sidebar (Desktop Fixed Sticky) */}
-      <aside className="hidden lg:flex w-72 flex-col bg-white border-r border-[#EFE9EB] h-screen sticky top-0 z-30 shadow-2xs">
+      <aside className="hidden lg:flex w-[264px] shrink-0 flex-col bg-white border-r border-[#EFE9EB] h-screen sticky top-0 z-30">
         <AdminSidebar
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -982,14 +1005,12 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Mobile Drawer (When Open) */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex animate-in fade-in duration-200">
-          {/* Backdrop */}
+        <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
             onClick={() => setMobileMenuOpen(false)}
             className="fixed inset-0 bg-black/50 backdrop-blur-xs"
           />
-          {/* Drawer container */}
-          <div className="relative w-72 max-w-[80vw] h-full bg-white z-10 shadow-2xl animate-in slide-in-from-left duration-300">
+          <div className="relative w-[272px] max-w-[82vw] h-full bg-white z-10 shadow-2xl">
             <AdminSidebar
               activeTab={activeTab}
               setActiveTab={setActiveTab}
@@ -1174,10 +1195,10 @@ export const AdminDashboard: React.FC = () => {
 
       {/* Delete Confirmation Modal (replaces window.confirm for iframe compatibility) */}
       {confirmDialog && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white w-full max-w-md rounded-3xl border border-[#F1EBEB] shadow-2xl p-6 space-y-5 animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="animate-hero-reveal bg-white w-full max-w-md rounded-2xl border border-[#EFE9EB] shadow-2xl p-6 space-y-5">
             <div className="flex items-start space-x-3">
-              <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div className="flex-1 min-w-0">
